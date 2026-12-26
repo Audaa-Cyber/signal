@@ -71,3 +71,36 @@ This is the decision record. New decisions should include context, the chosen ap
 **Audit controls:** The application service role can select and insert audit events but is not granted update, delete, or truncate privileges. Demo campaigns and dismissed campaigns cannot be moderated through this workflow.
 
 **Consequence:** The analyst schema must be applied and the first admin must be provisioned through a trusted SQL session. Live authorization and rollback tests remain required.
+
+
+## D-009: Duplicate candidates do not suppress community evidence
+
+**Decision:** Flag exact duplicate candidates using normalized report text plus submitted type and URL, but still persist each submission as a separate report.
+
+**Reason:** Two people submitting the same scam message are two independent observations. Suppressing identical text would destroy evidence of spread.
+
+**Consequence:** The database uses a transient digest and transaction advisory lock to flag exact matches. Similar wording is never used, and the previous report ID is not exposed to the submitter.
+
+## D-010: Separate extracted indicators from analyst-confirmed observables
+
+**Decision:** Every indicator starts as extracted; analysts can mark it confirmed or rejected with an append-only audit event.
+
+**Reason:** AI and deterministic extraction identify candidates, not verified facts.
+
+**Consequence:** Public campaign views exclude rejected indicators from shared-indicator summaries and hide rejected values. Analyst views retain the source and audit history.
+
+## D-011: Fail closed on unverified client IP headers
+
+**Decision:** Production report ingestion accepts a client IP only from a configured single-IP header that the deployment proxy is known to overwrite. Missing, malformed, or comma-separated values return HTTP 503.
+
+**Reason:** Blindly trusting arbitrary x-forwarded-for input allows spoofed IPs to bypass rate limits.
+
+**Consequence:** TRUSTED_CLIENT_IP_HEADER must remain unset until the hosting provider is selected and its behavior verified. Local development may use loopback fallback.
+
+## D-012: Anonymous reporting without persistent reporter identity
+
+**Decision:** Do not create reporter accounts, persistent IDs, or browser fingerprints for public submissions. Use only a short-lived HMAC IP pseudonym for rate limiting.
+
+**Reason:** Minimize collection of victim identity data while keeping basic abuse controls.
+
+**Consequence:** Shared networks share a rate-limit bucket; stronger bot controls and an approved retention policy are still needed before launch.
