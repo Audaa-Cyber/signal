@@ -4,6 +4,8 @@ Notable project changes are recorded here. This is a human-readable summary; Git
 
 ## Unreleased
 
+- Corrected campaign shared-indicator displays to use recorded evidence references only, avoiding unrelated indicators being presented as shared.
+
 - Kept dismissed campaign investigation pages accessible by direct URL so analysts can inspect their audit history; dismissed campaigns remain absent from the active list.
 
 - Made the CI dependency audit a blocking check when vulnerabilities are reported.
