@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
         .limit(500);
       if (priorError) throw priorError;
 
-      const grouped = new Map<string, typeof priorIndicators>();
+      const grouped = new Map<string, NonNullable<typeof priorIndicators>>();
       for (const prior of priorIndicators ?? []) {
         const list = grouped.get(prior.report_id) ?? [];
         list.push(prior);
@@ -73,7 +73,8 @@ export async function POST(request: NextRequest) {
       }).filter((item) => item.score >= MATCH_THRESHOLD).sort((a,b) => b.score-a.score);
 
       if (candidates.length) {
-        const matchedReportIds = candidates.map((item) => item.reportId);
+        // Attach only to the strongest matching report to avoid silently merging separate clusters.
+        const matchedReportIds = [candidates[0].reportId];
         const { data: existingLinks, error: linkError } = await supabase.from("campaign_reports").select("campaign_id").in("report_id", matchedReportIds).limit(1);
         if (linkError) throw linkError;
         let campaignId = existingLinks?.[0]?.campaign_id as string | undefined;
@@ -92,18 +93,14 @@ export async function POST(request: NextRequest) {
           await supabase.from("campaigns").update({ updated_at: new Date().toISOString() }).eq("id", campaignId);
         }
 
-        const links = [{ campaign_id: campaignId, report_id: report.id, match_score: candidates[0].score }, ...candidates.map((item) => ({ campaign_id: campaignId, report_id: item.reportId, match_score: item.score }))];
+        const links = [{ campaign_id: campaignId, report_id: report.id, match_score: candidates[0].score }, { campaign_id: campaignId, report_id: candidates[0].reportId, match_score: candidates[0].score }];
         const { error: addLinksError } = await supabase.from("campaign_reports").upsert(links, { onConflict: "campaign_id,report_id", ignoreDuplicates: true });
         if (addLinksError) throw addLinksError;
 
-        const evidenceRows = candidates.flatMap((candidate) => candidate.shared.map((shared) => {
-          const prior = candidate.prior.find((item) => item.type === shared.type && item.normalized_value === shared.normalized_value);
+        const evidenceRows = candidates[0].shared.map((shared) => {
           const current = savedIndicators.find((item) => item.type === shared.type && item.normalized_value === shared.normalized_value);
-          return {
-            campaign_id: campaignId, report_id: report.id, indicator_id: current?.id ?? null,
-            evidence_type: shared.type, explanation: `Exact ${shared.type} match: ${shared.value}`
-          };
-        }));
+          return { campaign_id: campaignId, report_id: report.id, indicator_id: current?.id ?? null, evidence_type: shared.type, explanation: `Exact ${shared.type} match: ${shared.value}` };
+        });
         if (evidenceRows.length) {
           const { error: evidenceError } = await supabase.from("report_evidence").insert(evidenceRows);
           if (evidenceError) throw evidenceError;
