@@ -8,16 +8,19 @@ import { Check, Clock3, LogOut, ShieldCheck, X } from "lucide-react";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
 
 type Action = "review" | "confirm" | "dismiss";
-type AuditEvent = { id: string; actor_id: string; action: Action; note: string | null; created_at: string };
+type AuditEvent = { id: string; action: Action; note: string | null; created_at: string; new_state: { status?: string } };
+type EvidenceEvent = { created_at: string; evidence_type: string; indicator: string; report_id: string };
 
 export function CampaignReviewControls({
   campaignId,
   status,
   simulated,
+  evidence,
 }: {
   campaignId: string;
   status: string;
   simulated: boolean;
+  evidence: EvidenceEvent[];
 }) {
   const router = useRouter();
   const [session, setSession] = useState<Session | null>(null);
@@ -28,6 +31,20 @@ export function CampaignReviewControls({
   const [success, setSuccess] = useState("");
   const [auditEvents, setAuditEvents] = useState<AuditEvent[]>([]);
   const [analystAuthorized, setAnalystAuthorized] = useState<boolean | null>(null);
+  const timeline = [
+    ...evidence.map((event, index) => ({
+      id: "evidence-" + index,
+      created_at: event.created_at,
+      title: "Evidence recorded: " + event.evidence_type + " match",
+      detail: event.indicator,
+    })),
+    ...auditEvents.map((event) => ({
+      id: event.id,
+      created_at: event.created_at,
+      title: "Analyst action: " + event.action.replaceAll("_", " "),
+      detail: event.note ?? ("Campaign status: " + (event.new_state.status ?? "updated")),
+    })),
+  ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
   useEffect(() => {
     let active = true;
@@ -138,8 +155,9 @@ export function CampaignReviewControls({
         </div>
       </div>}
     {session && analystAuthorized && !simulated && <div className="mt-5 border-t border-white/[.06] pt-4">
-      <div className="mb-3 flex items-center justify-between"><h3 className="kicker">Review history</h3><span className="text-[10px] text-slate-600">{auditEvents.length} events</span></div>
-      {auditEvents.length ? <div className="space-y-3">{auditEvents.map((event) => <div key={event.id} className="flex items-start justify-between gap-4 text-[11px]"><div><div className="text-slate-200">{event.action === "review" ? "Moved to review" : event.action === "confirm" ? "Finding confirmed" : "Campaign dismissed"}</div>{event.note && <p className="mt-1 max-w-xl leading-5 text-slate-500">{event.note}</p>}<div className="mt-1 text-[9px] text-slate-600">Analyst {event.actor_id.slice(0, 8)}</div></div><time className="shrink-0 text-[9px] text-slate-600">{new Date(event.created_at).toLocaleString()}</time></div>)}</div> : <p className="text-[11px] text-slate-600">No review actions have been recorded.</p>}
+      <div className="mb-3 flex items-center justify-between"><h3 className="kicker">Investigation timeline</h3><span className="text-[10px] text-slate-600">{timeline.length} events</span></div>
+      {timeline.length ? <div className="space-y-3">{timeline.map((event)=><div key={event.id} className="flex items-start gap-3 text-[11px]"><span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-slate-300/70"/><div className="min-w-0 flex-1"><div className="text-slate-200">{event.title}</div><p className="mt-1 break-words leading-5 text-slate-500">{event.detail}</p><time className="mt-1 block text-[9px] text-slate-600">{new Date(event.created_at).toLocaleString()}</time></div></div>)}</div> : <p className="text-[11px] text-slate-600">No evidence or review events have been recorded.</p>}
+      <p className="mt-3 text-[9px] text-slate-600">Visible only to approved analysts. Evidence entries come from stored report_evidence records; review entries come from append-only audit events.</p>
     </div>}
     {success && <p role="status" className="mt-3 text-xs text-emerald-200">{success}</p>}
     {error && <p role="alert" className="mt-3 text-xs text-rose-200">{error}</p>}
