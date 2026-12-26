@@ -65,6 +65,22 @@ alter table public.campaigns enable row level security;
 alter table public.campaign_reports enable row level security;
 alter table public.report_evidence enable row level security;
 
+-- Keep application tables server-only until reviewed browser policies exist.
+revoke all on table
+  public.reports,
+  public.indicators,
+  public.campaigns,
+  public.campaign_reports,
+  public.report_evidence
+from anon, authenticated;
+grant select, insert, update, delete on table
+  public.reports,
+  public.indicators,
+  public.campaigns,
+  public.campaign_reports,
+  public.report_evidence
+to service_role;
+
 -- Durable report submission throttling. Store only an HMAC of the client IP.
 create table if not exists public.report_rate_limits (
   key_hash text primary key check (length(key_hash) = 64),
@@ -142,6 +158,7 @@ declare
   matched_campaign_name text;
   matched_score integer := 0;
   shared_indicators jsonb := '[]'::jsonb;
+  lock_key text;
 begin
   if p_content is null or length(btrim(p_content)) < 20 or length(p_content) > 12000 then
     raise exception 'Invalid report content';
@@ -182,6 +199,17 @@ begin
       btrim(incoming_indicator->>'value'),
       lower(btrim(incoming_indicator->>'normalized_value'))
     );
+  end loop;
+
+  -- Serialize reports that share any exact indicator to prevent duplicate
+  -- campaign creation when matching submissions arrive concurrently.
+  for lock_key in
+    select distinct type || ':' || normalized_value
+    from public.indicators
+    where report_id = new_report_id
+    order by 1
+  loop
+    perform pg_advisory_xact_lock(hashtextextended(lock_key, 0));
   end loop;
 
   select candidates.report_id, candidates.match_score
