@@ -33,6 +33,9 @@ Run `npm test`. The current suite covers URL/domain normalization, phone normali
 - Allow requests again after the window expires.
 - Verify concurrent submissions cannot exceed the configured counter.
 - Verify raw IP addresses are never inserted into the rate-limit table.
+- Verify production returns HTTP 503 when `TRUSTED_CLIENT_IP_HEADER` is missing, invalid, or absent from the request.
+- Verify a configured single-IP proxy header is accepted and comma-separated forwarding chains are rejected.
+- Verify local development uses loopback only when the trusted header is absent.
 
 ## Correlation cases
 
