@@ -1,10 +1,10 @@
 import { createHmac } from "node:crypto";
-import { isIP } from "node:net";
 import { NextRequest, NextResponse } from "next/server";
 import { extractIntelligence } from "@/lib/intelligence";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { logOperationalEvent } from "@/lib/logger";
 import { validateReportPayload } from "@/lib/report-validation";
+import { getTrustedClientIp } from "@/lib/client-ip";
 
 export const runtime = "nodejs";
 
@@ -41,11 +41,12 @@ async function readBoundedJson(request: NextRequest): Promise<{ payload?: Report
 }
 
 export async function POST(request: NextRequest) {
-  const trustedHeader = process.env.TRUSTED_CLIENT_IP_HEADER?.trim().toLowerCase() ?? "";
-  const headerNameIsValid = /^[a-z0-9-]+$/.test(trustedHeader);
-  const rawClientIp = headerNameIsValid ? request.headers.get(trustedHeader)?.trim() ?? "" : "";
-  const clientIp = rawClientIp && isIP(rawClientIp) ? rawClientIp
-    : process.env.NODE_ENV !== "production" && !rawClientIp ? "127.0.0.1" : "";
+  const trustedHeader = process.env.TRUSTED_CLIENT_IP_HEADER;
+  const clientIp = getTrustedClientIp(
+    trustedHeader,
+    trustedHeader && /^[a-z0-9-]+$/.test(trustedHeader.trim()) ? request.headers.get(trustedHeader.trim().toLowerCase()) : null,
+    process.env.NODE_ENV === "production"
+  ) ?? "";
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const hmacSecret = process.env.RATE_LIMIT_HMAC_SECRET;
   if (!serviceKey || !hmacSecret || !clientIp) {
