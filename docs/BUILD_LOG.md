@@ -209,4 +209,4 @@ Verification: GitHub Actions run #273 passed the trusted-proxy implementation an
 
 - Public campaign detail now hides the value of indicators marked rejected and shows a generic rejected-indicator label.
 - Rejected indicators are excluded from public shared-indicator summaries. Analyst-only evidence and audit history retain the value for review.
-- GitHub Actions run #379 was queued for the display change.
+- GitHub Actions run #379 passed npm ci, dependency audit, typecheck, lint, regression tests, and production build for the display change.
