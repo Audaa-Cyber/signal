@@ -61,7 +61,7 @@ This is the active engineering checklist. A task is not marked complete merely b
 - [ ] Verify the production proxy, schedule rate-limit cleanup, and add bot/edge abuse controls.
 - [ ] Add user feedback on report usefulness without exposing reporter identity.
 - [ ] Define contribution scoring only after moderation and abuse protections exist.
-- [ ] Add report retention and deletion policy.
+- [ ] Approve and implement the proposed report retention/deletion policy in `docs/RETENTION_POLICY_DRAFT.md`; no automated report deletion is active.
 - [ ] Review public redaction against a labelled privacy test corpus before enabling public report-derived summaries.
 
 ## Product and operations
