@@ -8,8 +8,8 @@ Signal is an AI-assisted community cyber threat intelligence platform. It turns 
 - Next.js App Router + TypeScript
 - Tailwind CSS
 - Supabase PostgreSQL
-- Deterministic indicator extraction starter
-- Evidence-first campaign correlation (in progress)
+- Optional OpenAI-compatible structured extraction
+- Exact-indicator correlation with evidence records
 
 ## Run locally
 ```bash
@@ -30,15 +30,18 @@ The current visual in `components/circuit-flash.tsx` is a temporary local stand-
 3. Set `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`.
 4. Never expose the service role key in a `NEXT_PUBLIC_*` variable.
 
+## AI extraction
+Set `AI_API_KEY`, `AI_BASE_URL` and `AI_MODEL` to use an OpenAI-compatible chat completions endpoint. Without a key, the API falls back to deterministic pattern extraction. AI output is treated as unverified evidence, not a final verdict.
+
 ## Current implementation status
-- Dashboard, report form, campaign list and intelligence feed are UI prototypes with clearly labelled simulated seed data.
-- `POST /api/reports` validates submissions, applies a basic in-memory rate limit, extracts simple indicators and saves reports to Supabase.
-- Indicator extraction is deterministic and preliminary. It is not yet an AI model and campaign correlation is not yet wired into the submission pipeline.
+- Dashboard, report form, campaign list and intelligence feed are implemented. The dashboard lists fictional seed data clearly marked as simulated.
+- `POST /api/reports` validates submissions, applies a basic in-memory rate limit, extracts indicators, saves reports and indicators to Supabase, and correlates exact shared indicators.
+- Matching thresholds are based on shared observable identifiers (domain 40, handle 35, phone 35, payment identifier 40, brand 20). Similar wording alone does not create a campaign.
 - The in-memory rate limit is a development guard, not production-grade distributed rate limiting.
+- Full campaign investigation UI, human review/moderation, durable abuse prevention, and automated test coverage remain to be built.
 
 ## Trust and safety
-- Campaign links must be presented as hypotheses supported by explicit evidence.
-- Similar wording alone must never automatically merge reports.
-- Raw report content must remain private by default.
+- Campaign links are hypotheses supported by explicit evidence.
+- Raw report content remains private by default.
 - Never fetch arbitrary submitted URLs from the application server.
 - Clearly label fictional demo data as simulated.
