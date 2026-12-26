@@ -115,3 +115,8 @@ The subsequent GitHub Actions run #199 also passed the blocking dependency audit
 ### Known issues
 
 ### Next steps
+
+
+### Report moderation, privacy, and timelines
+
+Added a follow-on SQL migration that extends append-only audit events to report moderation and adds the transactional `review_report` function. Approved analysts can start report review, request additional evidence with an internal note, or dismiss a report. The anonymous reporter is not contacted because the product does not yet have reporter identity or messaging. The private report evidence view now includes controls and a report audit timeline. Campaign investigations now combine stored evidence timestamps and analyst campaign decisions in one timeline. Added conservative public-summary redaction and a regression test for email, phone, and credential masking. Added a service-role-only cleanup function for expired rate-limit rows; scheduling and live database verification remain outstanding.
