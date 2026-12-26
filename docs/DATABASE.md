@@ -11,7 +11,7 @@
 | report_evidence | Explicit evidence for a report/campaign link | Explanations may contain indicator values |
 | report_rate_limits | Request counts keyed by an HMAC hash | No raw IP address is stored |
 | analyst_profiles | Explicit analyst/admin role assignments | Internal user IDs and roles |
-| audit_events | Append-only campaign moderation history | Analyst IDs and decision notes |
+| audit_events | Append-only campaign and report moderation history | Analyst IDs and decision notes |
 
 ## Access model
 
@@ -41,10 +41,16 @@ Rotating `RATE_LIMIT_HMAC_SECRET` changes the HMAC namespace and effectively res
 
 Run the complete supabase/schema.sql file in the Supabase SQL editor for a new project. For an existing project, review and apply the new rate-limit table and function statements as a migration. Confirm the RPC exists before deploying the updated report API.
 
+## Report moderation and rate-limit retention
+
+The migration `supabase/migrations/202612270001_report_moderation_and_retention.sql` extends audit event entity/action constraints and adds `review_report`. Report actions (`review`, `request_evidence`, `dismiss`) update report status and append an audit event in one transaction. Request-evidence actions require a note of at least five characters; this records an analyst request internally and does not message the anonymous reporter.
+
+The same migration adds `cleanup_report_rate_limits(interval)`, restricted to service_role. It removes rate-limit rows older than the supplied retention interval (default two days; allowed range one hour to 90 days). The migration does not install a scheduler. Schedule a daily call through the hosting provider or Supabase scheduler and monitor its result.
+
 ## Known database limitations
 
 - Transactional ingestion and advisory-lock behavior have not yet been tested against the live Signal database.
-- Expired rate-limit rows currently need a retention/cleanup mechanism.
-- Analyst role and append-only campaign audit tables are implemented in schema but not yet applied or integration-tested.
+- Rate-limit cleanup exists as a function but still needs a scheduled invocation and live verification.
+- Analyst role and append-only campaign/report audit tables are implemented in schema/migrations but not yet applied or integration-tested.
 - There is no formal report retention/deletion workflow yet.
 - Match scores are heuristic and have not been calibrated against a labelled dataset.
