@@ -53,6 +53,11 @@ This file records implementation milestones. Git commit history remains the cano
 - Blocked moderation of simulated campaigns and changes to dismissed campaigns.
 - Added analyst workflow documentation and updated the PRD, security, database, testing, roadmap, TODO, and README files.
 
+## 2026-12-27: Rate-limit secret separation
+
+- Replaced reuse of the Supabase service-role key as the HMAC key with a dedicated `RATE_LIMIT_HMAC_SECRET`.
+- Added the new environment variable to `.env.example` and documented generation and rotation guidance.
+
 ## Verification notes
 
 The repository changes above were committed through GitHub. No local build, lint, typecheck, live Supabase migration, or end-to-end test has been run as part of this work. Implementation is not equivalent to verified behavior.
