@@ -18,11 +18,12 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Set `REACTBITS_LICENSE_KEY` in `.env.local`, then install the licensed Circuit Flash component:
+Set `REACTBITS_LICENSE_KEY` in `.env.local`, then install the licensed React Bits components:
 ```bash
 npx shadcn@latest add @reactbits-starter/circuit-flash-tw
+npx shadcn@latest add @reactbits-starter/contour-tide-tw
 ```
-The current visual in `components/circuit-flash.tsx` is a temporary local stand-in, not the licensed React Bits source. The registry configuration is already in `components.json`. Do not commit `.env.local` or your key.
+The registry configuration is already in `components.json`, including the Bearer authorization header. The current `components/contour-tide.tsx` and `components/circuit-flash.tsx` files are local visual stand-ins until the licensed CLI installs replace them. Contour Tide is used in the dashboard footer with a crystal-silver palette. Do not commit `.env.local` or your key.
 
 ## Supabase setup
 1. Create a Supabase project.
