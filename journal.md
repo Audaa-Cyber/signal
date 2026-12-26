@@ -69,6 +69,10 @@ Added a role-protected report detail endpoint and evidence page. Approved analys
 
 GitHub Actions run #178 passed dependency installation, the now-blocking npm audit check, TypeScript typecheck, ESLint, the intelligence test suite, and production build after private analyst report views and no-store response controls were added.
 
+### Evidence correlation display correction
+
+Corrected campaign read models so the shared-indicator list is built from `report_evidence.indicator_id` references only. The investigation now shows the exact masked indicator supporting each stored evidence relationship instead of treating every indicator in a linked report as shared. CI caught a missing selected-field issue during the first pass; the read query was corrected and the follow-up typecheck/lint/tests passed.
+
 ## Current status
 
 - [x] Initial product and application foundation.
