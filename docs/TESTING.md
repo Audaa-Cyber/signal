@@ -27,6 +27,8 @@ Run `npm test`. The current suite covers URL/domain normalization, phone normali
 - Reject content longer than 12,000 characters.
 - Reject non-HTTP(S) submitted URL schemes.
 - Unit-test report payload validation for malformed JSON objects, content bounds, URL bounds, and valid values.
+- Test shared streaming JSON parsing for malformed JSON, arrays/non-object payloads, oversized bodies, and valid objects.
+- Confirm report ingestion uses a 16 KB body limit and campaign/report moderation uses a 4 KB limit.
 - Accept valid report payloads when Supabase is configured.
 - Return a safe service-unavailable response when database configuration or the rate-limit RPC is unavailable.
 - Accept the first five submissions in a window.
