@@ -2,7 +2,7 @@
 
 ## Current verification status
 
-GitHub Actions run #73 passed dependency installation, typecheck, lint, and production build for the pre-moderation baseline. GitHub Actions run #83 passed typecheck, lint, and production build for the analyst moderation implementation. GitHub Actions run #105 passed dependency installation, typecheck, lint, and production build after the dedicated HMAC secret and streaming request-body limit were added. No local checks or live Supabase integration tests have been recorded. The intelligence test suite has been added to GitHub Actions; its first run is pending. Do not treat implementation as verified until these checks run.
+GitHub Actions run #73 passed dependency installation, typecheck, lint, and production build for the pre-moderation baseline. GitHub Actions run #83 passed typecheck, lint, and production build for the analyst moderation implementation. GitHub Actions run #105 passed dependency installation, typecheck, lint, and production build after the dedicated HMAC secret and streaming request-body limit were added. No local checks or live Supabase integration tests have been recorded. The intelligence test suite is part of GitHub Actions. Run #137 passed typecheck, lint, tests, and production build. Run #141 passed the same checks and reported zero npm audit vulnerabilities after the Next.js/PostCSS patch. Do not treat implementation as verified until these checks run.
 
 ## Local checks
 
