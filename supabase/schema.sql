@@ -64,3 +64,54 @@ alter table public.indicators enable row level security;
 alter table public.campaigns enable row level security;
 alter table public.campaign_reports enable row level security;
 alter table public.report_evidence enable row level security;
+
+-- Durable report submission throttling. Store only an HMAC of the client IP.
+create table if not exists public.report_rate_limits (
+  key_hash text primary key check (length(key_hash) = 64),
+  window_started_at timestamptz not null default now(),
+  request_count integer not null default 0 check (request_count >= 0)
+);
+
+alter table public.report_rate_limits enable row level security;
+
+create or replace function public.consume_report_rate_limit(
+  p_key_hash text,
+  p_max_requests integer default 5,
+  p_window_seconds integer default 60
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  current_count integer;
+begin
+  if p_key_hash !~ '^[a-f0-9]{64}$'
+    or p_max_requests < 1 or p_max_requests > 100
+    or p_window_seconds < 1 or p_window_seconds > 3600 then
+    raise exception 'Invalid rate limit parameters';
+  end if;
+
+  insert into public.report_rate_limits (key_hash, window_started_at, request_count)
+  values (p_key_hash, now(), 1)
+  on conflict (key_hash) do update
+  set
+    window_started_at = case
+      when public.report_rate_limits.window_started_at <= now() - make_interval(secs => p_window_seconds)
+      then now()
+      else public.report_rate_limits.window_started_at
+    end,
+    request_count = case
+      when public.report_rate_limits.window_started_at <= now() - make_interval(secs => p_window_seconds)
+      then 1
+      else public.report_rate_limits.request_count + 1
+    end
+  returning request_count into current_count;
+
+  return current_count <= p_max_requests;
+end;
+$$;
+
+revoke all on function public.consume_report_rate_limit(text, integer, integer) from public, anon, authenticated;
+grant execute on function public.consume_report_rate_limit(text, integer, integer) to service_role;
