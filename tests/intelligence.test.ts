@@ -48,12 +48,16 @@ test("AI indicator validation does not infer a handle from an email address", ()
 
 test("public summary redaction masks contact, phone, and credential values", async () => {
   const { redactPublicText } = await import("../lib/redaction");
-  const result = redactPublicText("Contact victim@example.com or +1 (415) 555-0132. password=hunter2");
+  const result = redactPublicText("Contact victim@example.com or +1 (415) 555-0132. password=hunter2 api_key=sk-secret https://example.com/?token=abc123");
   assert.ok(result.includes("[redacted email]"));
   assert.ok(result.includes("[redacted phone]"));
   assert.ok(result.includes("password=[redacted]"));
   assert.ok(!result.includes("victim@example.com"));
   assert.ok(!result.includes("hunter2"));
+  assert.ok(result.includes("api_key=[redacted]"));
+  assert.ok(result.includes("token=[redacted]"));
+  assert.ok(!result.includes("sk-secret"));
+  assert.ok(!result.includes("abc123"));
 });
 
 
