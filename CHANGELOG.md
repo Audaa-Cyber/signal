@@ -7,6 +7,8 @@ Notable project changes are recorded here. This is a human-readable summary; Git
 - Added Supabase-backed atomic rate limiting for report submissions.
 - Added HMAC hashing of client IPs before rate-limit persistence.
 - Added rate-limit schema and service-role-only RPC permissions.
+- Updated the API to fail closed with HTTP 503 when rate-limit database setup is unavailable.
+- Updated README, architecture, and threat-model documentation for the new ingestion controls.
 - Added TODO, PRD, database, security, testing, roadmap, decisions, build log, and project journal documentation.
 - Pending: apply and verify the database migration; add automated tests; make report/correlation writes transactional.
 
