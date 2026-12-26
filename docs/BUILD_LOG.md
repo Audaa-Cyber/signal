@@ -113,7 +113,7 @@ The repository changes above were committed through GitHub. No local build, lint
 
 ## 2026-12-27: Report moderation and investigation timelines
 
-- Added a follow-on SQL migration that extends append-only audit events to report entities and adds the transactional `review_report` function.
+- Added a follow-on SQL patch that extends append-only audit events to report entities and adds the transactional `review_report` function.
 - Added analyst-only report review, request-more-evidence, and dismissal API actions. Request-evidence requires an internal note; it does not message the anonymous reporter.
 - Added report audit history to the private source-evidence endpoint and rendered a report moderation timeline in the analyst view.
 - Added campaign evidence provenance and analyst action events to the campaign investigation timeline.
@@ -121,4 +121,4 @@ The repository changes above were committed through GitHub. No local build, lint
 - Added a service-role-only rate-limit cleanup function with a bounded retention interval. Scheduling remains a deployment task.
 - Updated TODO, roadmap, README, security, database, testing, analyst workflow, journal, and changelog documentation.
 
-Verification: GitHub Actions has not yet run against this batch at the time of this log update. The SQL migration has not been applied to a live database. No local checks or browser tests were run.
+Verification: GitHub Actions has not yet run against this batch at the time of this log update. The SQL patch has not been applied to a live database. No local checks or browser tests were run.
