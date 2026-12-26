@@ -6,9 +6,9 @@ GitHub Actions run #73 passed dependency installation, typecheck, lint, and prod
 
 ## Local checks
 
-GitHub Actions run #351 passed typecheck, lint, tests, dependency audit, and production build for the indicator verification changes. Local checks have not been run because the user's registered desktop is currently offline. The user's registered desktop is currently offline, so do not mark these checks complete until the project workspace is reachable.
+GitHub Actions run #351 passed typecheck, lint, tests, dependency audit, and production build for the indicator verification changes. Local checks have not been run because the user's registered desktop is currently offline. 
 
-- npm install
+- `npm ci` using the committed `package-lock.json`
 - npm run typecheck
 - npm run lint
 - npm run build
