@@ -125,7 +125,8 @@ export function CampaignReviewControls({
     {simulated ? <p className="mt-4 rounded-lg border border-amber-300/15 bg-amber-300/[.04] p-3 text-xs text-amber-100/80">Demo campaigns are illustrative and cannot be moderated.</p>
       : authLoading ? <p className="mt-4 text-xs text-slate-500">Checking analyst session...</p>
       : !session ? <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/[.07] bg-white/[.02] p-3"><span className="text-xs text-slate-400">Sign in with an approved analyst account to review this campaign.</span><Link href="/analyst/login" className="rounded-lg border border-slate-200/15 px-3 py-2 text-[10px] text-slate-200 hover:bg-white/[.05]">Analyst sign in</Link></div>
-      : analystAuthorized === null ? <p className="mt-4 text-xs text-slate-500">Verifying analyst permissions...</p>
+      : analystAuthorized === null && !error ? <p className="mt-4 text-xs text-slate-500">Verifying analyst permissions...</p>
+      : error && analystAuthorized === null ? <p role="alert" className="mt-4 text-xs text-rose-200">{error}</p>
       : !analystAuthorized ? <p className="mt-4 rounded-lg border border-amber-300/15 bg-amber-300/[.04] p-3 text-xs text-amber-100/80">This account is signed in but has not been approved for analyst actions.</p>
       : <div className="mt-4">
         <label className="block"><span className="mb-2 block text-[10px] uppercase tracking-wider text-slate-500">Review note (optional)</span><textarea value={note} onChange={(event)=>setNote(event.target.value)} maxLength={1000} rows={2} placeholder="Record the reason for this decision..." className="w-full resize-y rounded-lg border border-white/[.08] bg-white/[.025] px-3 py-2 text-xs text-slate-200 outline-none focus:border-slate-300/30"/></label>
@@ -136,7 +137,7 @@ export function CampaignReviewControls({
           {status !== "dismissed" && <button type="button" disabled={Boolean(action)} onClick={()=>submit("dismiss")} className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300/15 px-3 py-2 text-[10px] text-rose-200 hover:bg-rose-300/[.05] disabled:opacity-40"><X size={12}/>{action === "dismiss" ? "Saving..." : "Dismiss campaign"}</button>}
         </div>
       </div>}
-    {session && !simulated && <div className="mt-5 border-t border-white/[.06] pt-4">
+    {session && analystAuthorized && !simulated && <div className="mt-5 border-t border-white/[.06] pt-4">
       <div className="mb-3 flex items-center justify-between"><h3 className="kicker">Review history</h3><span className="text-[10px] text-slate-600">{auditEvents.length} events</span></div>
       {auditEvents.length ? <div className="space-y-3">{auditEvents.map((event) => <div key={event.id} className="flex items-start justify-between gap-4 text-[11px]"><div><div className="text-slate-200">{event.action === "review" ? "Moved to review" : event.action === "confirm" ? "Finding confirmed" : "Campaign dismissed"}</div>{event.note && <p className="mt-1 max-w-xl leading-5 text-slate-500">{event.note}</p>}<div className="mt-1 text-[9px] text-slate-600">Analyst {event.actor_id.slice(0, 8)}</div></div><time className="shrink-0 text-[9px] text-slate-600">{new Date(event.created_at).toLocaleString()}</time></div>)}</div> : <p className="text-[11px] text-slate-600">No review actions have been recorded.</p>}
     </div>}
