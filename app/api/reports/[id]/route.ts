@@ -37,7 +37,13 @@ export async function GET(
       .eq("report_id", id).order("type", { ascending: true });
     if (indicatorError) return NextResponse.json({ error: "Report indicators could not be loaded." }, { status: 503 });
 
-    return NextResponse.json({ report, indicators: indicators ?? [] }, { headers: { "Cache-Control": "private, no-store" } });
+    const { data: auditEvents, error: auditError } = await supabase.from("audit_events")
+      .select("id,actor_id,action,previous_state,new_state,note,created_at")
+      .eq("entity_type", "report").eq("entity_id", id)
+      .order("created_at", { ascending: false }).limit(25);
+    if (auditError) return NextResponse.json({ error: "Report audit history could not be loaded." }, { status: 503 });
+
+    return NextResponse.json({ report, indicators: indicators ?? [], auditEvents: auditEvents ?? [] }, { headers: { "Cache-Control": "private, no-store" } });
   } catch {
     return NextResponse.json({ error: "The analyst report service is temporarily unavailable." }, { status: 503 });
   }
