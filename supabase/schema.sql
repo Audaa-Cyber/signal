@@ -422,6 +422,9 @@ begin
   if campaign_row.is_simulated then
     raise exception 'Simulated campaigns cannot be moderated';
   end if;
+  if campaign_row.status = 'dismissed' then
+    raise exception 'Dismissed campaigns cannot be changed';
+  end if;
 
   previous_data := jsonb_build_object(
     'status', campaign_row.status,
