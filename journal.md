@@ -47,6 +47,10 @@ Added email magic-link authentication for analysts, explicit analyst/admin role 
 
 Separated the client-IP HMAC key from the Supabase service-role credential. The report endpoint now requires `RATE_LIMIT_HMAC_SECRET`, and the environment template and security documentation explain how to generate and rotate it.
 
+### Verification update
+
+GitHub Actions run #105 passed dependency installation, TypeScript typecheck, ESLint, and production build with analyst moderation, audit history, dedicated HMAC secret, and streaming report body limit in the codebase. Live Supabase integration and browser testing are still outstanding.
+
 ## Current status
 
 - [x] Initial product and application foundation.
