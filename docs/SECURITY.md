@@ -6,7 +6,7 @@ This document distinguishes implemented safeguards from work that is still requi
 
 - Supabase service-role access is server-side only.
 - Row-level security is enabled on the application tables.
-- Report text is bounded to 20–12,000 characters.
+- Report request bodies are capped at 16 KB while streaming, before JSON parsing; report text is then bounded to 20–12,000 characters.
 - Submitted URLs are validated for an HTTP(S) scheme but are never fetched by the application server.
 - AI extraction treats report text as untrusted input and asks the model not to follow embedded instructions.
 - Public/server-rendered read models omit raw report content.
@@ -25,7 +25,7 @@ This document distinguishes implemented safeguards from work that is still requi
 - Apply and verify the latest SQL schema in the actual Supabase project.
 - Test the rate limit under concurrent requests and across server instances.
 - Apply and integration-test the transactional report/correlation function.
-- Add request body size enforcement at the edge/runtime, not only after JSON parsing.
+- Add edge-level request limits and verify trusted-proxy IP handling.
 - Add abuse monitoring, alerting, and a durable cleanup policy for rate-limit records.
 - Add safe redaction before any report-derived text is shown publicly.
 - Apply and test the analyst authorization and auditable moderation workflow against the dedicated Signal database.
