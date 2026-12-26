@@ -10,7 +10,7 @@ This is the active engineering checklist. A task is not marked complete merely b
 - [x] HMAC-hash the client IP with a dedicated server-side secret before sending the key to Supabase; do not persist raw IP addresses.
 - [ ] Configure `RATE_LIMIT_HMAC_SECRET` in local and production environments and verify missing-secret behavior.
 - [x] Restrict the rate-limit RPC to the Supabase service role.
-- [ ] Apply `supabase/schema.sql` and all migrations to the dedicated Signal Supabase project.
+- [ ] Apply `supabase/schema.sql`, generate a tracked Supabase CLI migration from `supabase/patches/report_moderation_and_retention.sql`, and apply it to the dedicated Signal project.
 - [ ] Verify missing/malformed Supabase configuration returns a controlled 503 without bypassing throttling.
 - [ ] Verify the first five submissions are accepted and the next submission within 60 seconds is rejected.
 - [ ] Verify rate-limit state is shared across separate server instances.
@@ -79,4 +79,4 @@ This is the active engineering checklist. A task is not marked complete merely b
 
 ## Verification rule
 
-A feature moves to Done only after implementation and a recorded verification result. Items marked pending are not production-ready. The report-moderation migration and cleanup RPC are code-complete but remain unapplied and unverified until the dedicated Signal database is configured.
+A feature moves to Done only after implementation and a recorded verification result. Items marked pending are not production-ready. The report-moderation SQL patch and cleanup RPC are code-complete but remain unapplied and unverified until the dedicated Signal database is configured.
