@@ -11,7 +11,7 @@ This document distinguishes implemented safeguards from work that is still requi
 - AI extraction treats report text as untrusted input and asks the model not to follow embedded instructions.
 - Public/server-rendered read models omit raw report content.
 - Phone and payment identifiers are masked in campaign summaries.
-- Report throttling uses an atomic database counter keyed by an HMAC digest rather than a stored raw IP address.
+- Report throttling uses an atomic database counter keyed by an HMAC digest made with a dedicated `RATE_LIMIT_HMAC_SECRET`, rather than a stored raw IP address.
 - The rate-limit RPC uses SECURITY INVOKER, has a fixed empty search path, and is executable only by the Supabase service role.
 - The rate-limit table explicitly revokes access from anon and authenticated and grants table access to service_role.
 - Application tables revoke access from anon and authenticated and grant required CRUD privileges to service_role.
@@ -34,7 +34,7 @@ This document distinguishes implemented safeguards from work that is still requi
 
 ## Data handling rules
 
-- Do not store raw IP addresses for rate limiting.
+- Do not store raw IP addresses for rate limiting. Keep `RATE_LIMIT_HMAC_SECRET` separate from the Supabase service-role key and never expose either to browser code.
 - Do not return raw report text from public endpoints.
 - Do not expose service-role keys or AI provider keys to browser code.
 - Do not fetch arbitrary user-submitted URLs from the app server.
