@@ -4,6 +4,35 @@ import { getSupabaseAdmin } from "@/lib/supabase";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+async function readReviewPayload(request: NextRequest): Promise<{ payload?: { action?: string; note?: string }; error?: string; status?: number }> {
+  const reader = request.body?.getReader();
+  if (!reader) return { status: 400, error: "Request body is required." };
+  const decoder = new TextDecoder();
+  let body = "";
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > 4096) {
+        await reader.cancel();
+        return { status: 413, error: "Review request is too large." };
+      }
+      body += decoder.decode(value, { stream: true });
+    }
+    body += decoder.decode();
+    const parsed: unknown = JSON.parse(body);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return { status: 400, error: "Request body must be a JSON object." };
+    }
+    return { payload: parsed as { action?: string; note?: string } };
+  } catch {
+    return { status: 400, error: "Invalid JSON body." };
+  }
+}
+
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -58,12 +87,11 @@ export async function POST(
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
   if (!token) return NextResponse.json({ error: "Analyst sign-in required." }, { status: 401 });
 
-  let payload: { action?: string; note?: string };
-  try {
-    payload = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+  const parsed = await readReviewPayload(request);
+  if (!parsed.payload) {
+    return NextResponse.json({ error: parsed.error ?? "Invalid JSON body." }, { status: parsed.status ?? 400 });
   }
+  const payload = parsed.payload;
 
   const action = typeof payload.action === "string" ? payload.action : "";
   const note = typeof payload.note === "string" ? payload.note.trim() : "";
