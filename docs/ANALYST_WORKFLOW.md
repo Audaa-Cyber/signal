@@ -78,7 +78,7 @@ Both endpoints require `Authorization: Bearer <supabase-access-token>`.
 
 ## Deployment checklist
 
-- [ ] Apply `supabase/schema.sql` and then every SQL patch in filename order to the dedicated Signal Supabase project.
+- [ ] Apply `supabase/schema.sql`, then generate a tracked CLI migration with `supabase migration new report_moderation_and_retention`, copying in the reviewed SQL from `supabase/patches/report_moderation_and_retention.sql`, and apply it to the dedicated Signal Supabase project.
 - [ ] Configure the public Supabase URL and anon key in the deployment environment.
 - [ ] Configure Supabase Auth email provider and redirect URLs.
 - [ ] Provision the first administrator through the SQL editor.
