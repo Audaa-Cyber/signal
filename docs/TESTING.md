@@ -6,7 +6,7 @@ GitHub Actions run #73 passed dependency installation, typecheck, lint, and prod
 
 ## Local checks
 
-The latest changes have not yet been verified by a local run or a completed CI run. The user's registered desktop is currently offline, so do not mark these checks complete until the project workspace is reachable. The user's registered desktop is currently offline, so do not mark these checks complete until the project workspace is reachable.
+GitHub Actions run #351 passed typecheck, lint, tests, dependency audit, and production build for the indicator verification changes. Local checks have not been run because the user's registered desktop is currently offline. The user's registered desktop is currently offline, so do not mark these checks complete until the project workspace is reachable.
 
 - npm install
 - npm run typecheck
