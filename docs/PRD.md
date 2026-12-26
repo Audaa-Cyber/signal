@@ -65,3 +65,8 @@ Signal collects reports, extracts observable indicators, and links reports when 
 - Unrelated reports are not grouped solely because their wording is similar.
 - Users can distinguish live database data from simulated demo data.
 - Security and quality claims are backed by test or deployment evidence.
+
+
+## Analyst moderation
+
+Automated campaign groupings remain unverified until reviewed. Approved analysts authenticate through Supabase Auth and receive an explicit analyst/admin role assignment. Analysts can move a campaign into review, confirm a finding, or dismiss a campaign. Demo campaigns cannot be moderated. Each decision records the actor, action, previous/new state, optional note, and timestamp in an append-only audit history. Anonymous users cannot invoke these actions or read the audit trail.
