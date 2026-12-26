@@ -13,6 +13,7 @@ This document distinguishes implemented safeguards from work that is still requi
 - Phone and payment identifiers are masked in campaign summaries.
 - Public campaign summaries pass through conservative redaction for email addresses, phone-like strings, credential assignments, and sensitive URL query parameters. This is defense-in-depth, not a substitute for analyst review.
 - Report throttling uses an atomic database counter keyed by an HMAC digest made with a dedicated `RATE_LIMIT_HMAC_SECRET`, rather than a stored raw IP address.
+- Production ingestion fails closed unless `TRUSTED_CLIENT_IP_HEADER` names a single-IP header supplied by a verified proxy. Comma-separated forwarding chains and invalid IP values are rejected. Local development alone may use loopback fallback.
 - The rate-limit RPC uses SECURITY INVOKER, has a fixed empty search path, and is executable only by the Supabase service role.
 - The rate-limit table explicitly revokes access from anon and authenticated and grants table access to service_role.
 - Application tables revoke access from anon and authenticated and grant required CRUD privileges to service_role.
@@ -27,13 +28,14 @@ This document distinguishes implemented safeguards from work that is still requi
 - Apply and verify the latest SQL schema in the actual Supabase project.
 - Test the rate limit under concurrent requests and across server instances.
 - Apply and integration-test the transactional report/correlation function.
-- Add edge-level request limits and verify trusted-proxy IP handling.
+- Configure and verify the deployment proxy to overwrite the configured single-IP header before enabling production report ingestion.
+- Add edge-level request limits.
 - Schedule and verify the service-role-only `cleanup_report_rate_limits` function; it is not automatically scheduled by the SQL migration.
 - Add abuse monitoring and alerting.
 - Validate the implemented public-summary redaction against a labelled privacy test corpus before showing report-derived summaries publicly.
 - Apply and test the campaign and report moderation migration, authorization, audit writes, and rollback behavior against the dedicated Signal database.
 - Add dependency, secret, and deployment configuration checks.
-- Review trusted proxy behavior for client IP headers in the target hosting environment.
+- Review trusted proxy behavior for client IP headers in the target hosting environment before setting `TRUSTED_CLIENT_IP_HEADER`.
 
 ## Data handling rules
 
