@@ -4,6 +4,8 @@ Notable project changes are recorded here. This is a human-readable summary; Git
 
 ## Unreleased
 
+- Added a 16 KB streaming request-body limit before report JSON parsing.
+
 - Separated the rate-limit HMAC secret from the Supabase service-role key.
 
 - Added Supabase Auth magic-link sign-in for analysts and explicit analyst/admin role checks.
