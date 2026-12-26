@@ -25,7 +25,7 @@
 
 ## Transactional ingestion
 
-The ingest_report function creates the report, stores extracted indicators, finds the strongest exact-indicator match, creates or reuses a possible campaign, writes report links and evidence, and updates report status in one PostgreSQL transaction. Any raised error rolls back all of those writes.
+The ingest_report function creates the report, stores extracted indicators, finds the strongest exact-indicator match, creates or reuses a possible campaign, writes report links and evidence, and updates report status in one PostgreSQL transaction. Campaign read models derive their shared-indicator list from `report_evidence.indicator_id`, not from every indicator found in the linked reports. Any raised error rolls back all of those writes.
 
 The function uses SECURITY INVOKER with an empty search path and is executable only by service_role. Application tables explicitly revoke access from anon and authenticated and grant the required CRUD privileges to service_role. Transaction-level advisory locks are acquired in stable indicator order to reduce duplicate campaign creation for concurrent reports that share exact indicators.
 
