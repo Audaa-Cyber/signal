@@ -9,7 +9,7 @@ import { getSupabaseBrowser } from "@/lib/supabase-browser";
 
 type Action = "review" | "confirm" | "dismiss";
 type AuditEvent = { id: string; action: Action; note: string | null; created_at: string; new_state: { status?: string } };
-type EvidenceEvent = { created_at: string; evidence_type: string; indicator: string; report_id: string };
+type EvidenceEvent = { created_at: string; evidence_type: string; indicator: string; report_id: string; verification_status: string };
 
 export function CampaignReviewControls({
   campaignId,
@@ -36,7 +36,7 @@ export function CampaignReviewControls({
       id: "evidence-" + index,
       created_at: event.created_at,
       title: "Evidence recorded: " + event.evidence_type + " match",
-      detail: event.indicator,
+      detail: event.indicator + " · " + event.verification_status,
     })),
     ...auditEvents.map((event) => ({
       id: event.id,
