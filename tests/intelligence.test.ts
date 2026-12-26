@@ -1,3 +1,4 @@
+import { getTrustedClientIp } from "../lib/client-ip";
 import { validateReportPayload } from "../lib/report-validation";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -131,4 +132,17 @@ test("report payload validation accepts valid submissions and bounds the submitt
     assert.equal(result.value.suppliedUrl, "https://example.com/path");
     assert.equal(result.value.submittedType, "Suspicious website or URL");
   }
+});
+
+
+test("production throttling requires a configured proxy-controlled single-IP header", () => {
+  assert.equal(getTrustedClientIp(undefined, null, true), null);
+  assert.equal(getTrustedClientIp("x-forwarded-for", null, true), null);
+  assert.equal(getTrustedClientIp("x-forwarded-for", "203.0.113.8, 198.51.100.2", true), null);
+  assert.equal(getTrustedClientIp("x-vercel-forwarded-for", "203.0.113.8", true), "203.0.113.8");
+});
+
+test("local development uses loopback only when the trusted proxy header is absent", () => {
+  assert.equal(getTrustedClientIp(undefined, null, false), "127.0.0.1");
+  assert.equal(getTrustedClientIp("x-real-ip", "not-an-ip", false), null);
 });
