@@ -81,6 +81,12 @@ This file records implementation milestones. Git commit history remains the cano
 - Updated Next.js and eslint-config-next to 15.5.31 and added a PostCSS 8.5.35 override, avoiding an unreviewed major-version migration.
 - GitHub Actions run #141 passed typecheck, lint, tests, and production build. `npm audit` reported zero vulnerabilities after the patch.
 
+## 2026-12-27: Private analyst source evidence
+
+- Added an analyst-authenticated report detail API that returns raw source content and extracted indicators only after Supabase token and role validation.
+- Added a private report evidence page with masked-by-default phone/payment values.
+- Linked live reports from campaign investigations and kept simulated report records non-interactive.
+
 ## Verification notes
 
 - GitHub Actions run #73 passed typecheck, lint, and production build for the initial live-read/transactional ingestion baseline.
