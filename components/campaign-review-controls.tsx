@@ -8,6 +8,7 @@ import { Check, Clock3, LogOut, ShieldCheck, X } from "lucide-react";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
 
 type Action = "review" | "confirm" | "dismiss";
+type AuditEvent = { id: string; actor_id: string; action: Action; note: string | null; created_at: string };
 
 export function CampaignReviewControls({
   campaignId,
@@ -25,6 +26,7 @@ export function CampaignReviewControls({
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [auditEvents, setAuditEvents] = useState<AuditEvent[]>([]);
 
   useEffect(() => {
     let active = true;
@@ -50,6 +52,19 @@ export function CampaignReviewControls({
     }
   }, []);
 
+  useEffect(() => {
+    if (!session?.access_token || simulated) return;
+    let active = true;
+    fetch("/api/campaigns/" + campaignId + "/review", { headers: { Authorization: "Bearer " + session.access_token } })
+      .then(async (response) => {
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.error ?? "Audit history could not be loaded.");
+        if (active) setAuditEvents(body.events ?? []);
+      })
+      .catch((caught) => { if (active) setError(caught instanceof Error ? caught.message : "Audit history could not be loaded."); });
+    return () => { active = false; };
+  }, [session?.access_token, campaignId, simulated]);
+
   async function submit(nextAction: Action) {
     if (!session?.access_token || action) return;
     setAction(nextAction);
@@ -68,6 +83,9 @@ export function CampaignReviewControls({
       if (!response.ok) throw new Error(body.error ?? "Review action failed.");
       setSuccess(nextAction === "review" ? "Campaign moved to analyst review." : nextAction === "confirm" ? "Campaign marked as analyst reviewed." : "Campaign dismissed.");
       setNote("");
+      const auditResponse = await fetch("/api/campaigns/" + campaignId + "/review", { headers: { Authorization: "Bearer " + session.access_token } });
+      const auditBody = await auditResponse.json();
+      if (auditResponse.ok) setAuditEvents(auditBody.events ?? []);
       router.refresh();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Review action failed.");
@@ -107,6 +125,10 @@ export function CampaignReviewControls({
           {status !== "dismissed" && <button type="button" disabled={Boolean(action)} onClick={()=>submit("dismiss")} className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300/15 px-3 py-2 text-[10px] text-rose-200 hover:bg-rose-300/[.05] disabled:opacity-40"><X size={12}/>{action === "dismiss" ? "Saving..." : "Dismiss campaign"}</button>}
         </div>
       </div>}
+    {session && !simulated && <div className="mt-5 border-t border-white/[.06] pt-4">
+      <div className="mb-3 flex items-center justify-between"><h3 className="kicker">Review history</h3><span className="text-[10px] text-slate-600">{auditEvents.length} events</span></div>
+      {auditEvents.length ? <div className="space-y-3">{auditEvents.map((event) => <div key={event.id} className="flex items-start justify-between gap-4 text-[11px]"><div><div className="text-slate-200">{event.action === "review" ? "Moved to review" : event.action === "confirm" ? "Finding confirmed" : "Campaign dismissed"}</div>{event.note && <p className="mt-1 max-w-xl leading-5 text-slate-500">{event.note}</p>}<div className="mt-1 text-[9px] text-slate-600">Analyst {event.actor_id.slice(0, 8)}</div></div><time className="shrink-0 text-[9px] text-slate-600">{new Date(event.created_at).toLocaleString()}</time></div>)}</div> : <p className="text-[11px] text-slate-600">No review actions have been recorded.</p>}
+    </div>}
     {success && <p role="status" className="mt-3 text-xs text-emerald-200">{success}</p>}
     {error && <p role="alert" className="mt-3 text-xs text-rose-200">{error}</p>}
   </section>;
