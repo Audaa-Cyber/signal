@@ -94,6 +94,11 @@ This file records implementation milestones. Git commit history remains the cano
 
 - GitHub Actions run #178 passed dependency installation, blocking npm audit, typecheck, lint, test suite, and production build after private analyst report views and no-store response controls were added.
 
+## 2026-12-27: Evidence-backed campaign indicators
+
+- Changed campaign list and detail read models to derive shared indicators from stored `report_evidence.indicator_id` references.
+- Campaign investigations now display the exact masked indicator associated with each evidence row instead of implying every indicator in linked reports is shared.
+
 ## Verification notes
 
 - GitHub Actions run #73 passed typecheck, lint, and production build for the initial live-read/transactional ingestion baseline.
