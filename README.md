@@ -32,7 +32,7 @@ The registry configuration is already in `components.json`, including the Bearer
 4. Set a strong `RATE_LIMIT_HMAC_SECRET` separately from the service-role key (generate one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`).
 5. Set `TRUSTED_CLIENT_IP_HEADER` only to a single-IP header that your deployment proxy overwrites and you have verified. Production report submissions fail closed with HTTP 503 when this header is missing or invalid. Local development uses loopback when no proxy header is present.
 6. For an existing project, apply the base schema, then generate a tracked migration with `supabase migration new report_moderation_and_retention` and copy in the reviewed SQL from `supabase/patches/report_moderation_and_retention.sql` before applying it.
-6. Never expose the service role key or HMAC secret in a `NEXT_PUBLIC_*` variable.
+7. Never expose the service role key or HMAC secret in a `NEXT_PUBLIC_*` variable.
 
 ## AI extraction
 Set `AI_API_KEY`, `AI_BASE_URL` and `AI_MODEL` to use an OpenAI-compatible chat completions endpoint. Without a key, the API falls back to deterministic pattern extraction. AI output is treated as unverified evidence, not a final verdict.
@@ -42,7 +42,7 @@ Set `AI_API_KEY`, `AI_BASE_URL` and `AI_MODEL` to use an OpenAI-compatible chat 
 - Dashboard metrics use live database counts. Campaign investigation pages show stored report links and evidence types, not a fabricated relationship graph. Phone and payment indicator values are masked in campaign views.
 - `POST /api/reports` enforces a 16 KB streaming body limit, validates submissions, calls a Supabase-backed atomic rate-limit RPC, extracts indicators, and calls one transactional RPC to save the report, indicators, campaign links, and evidence together.
 - The rate limit allows five requests per 60 seconds per HMAC-hashed client IP. In production, the client IP is accepted only from the explicitly configured `TRUSTED_CLIENT_IP_HEADER`; the value must be a single valid IP supplied by a proxy that overwrites that header. Do not configure this until the hosting provider's behavior is verified. Raw IP addresses are not written to the rate-limit table; the HMAC uses a dedicated `RATE_LIMIT_HMAC_SECRET`. The RPC is restricted to the service role.
-- The base SQL and follow-on patch must be applied to the Supabase project before the updated endpoint can accept submissions. Production report ingestion also requires the trusted proxy header configuration. Runtime verification is still pending.
+- The base `supabase/schema.sql` must be applied before report ingestion can work. The follow-on SQL patch is required for report moderation and rate-limit cleanup. Production report ingestion also requires a verified trusted proxy header configuration. Runtime verification is still pending.
 - Matching thresholds are based on shared observable identifiers (domain 40, handle 35, phone 35, payment identifier 40, brand 20). Similar wording alone does not create a campaign.
 - Campaign and report moderation use analyst-only APIs and append-only transactional audit events. The private report viewer supports review, request-more-evidence, and dismissal actions.
 - Public campaign summaries pass through conservative redaction. This is a safeguard, not a guarantee; review summaries before publication.
