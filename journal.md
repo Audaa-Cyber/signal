@@ -130,3 +130,8 @@ Added report-level analyst actions (review, request evidence, dismiss) with tran
 ### Exact duplicate report suppression
 
 Added exact duplicate-candidate detection to the follow-on SQL patch. It canonicalizes whitespace and case, includes submitted type and URL, and serializes concurrent checks with a transaction advisory lock. It verifies exact normalized equality after hash lookup, stores no fingerprint, and never treats similar wording as a duplicate. The ingestion API returns a generic duplicate response without disclosing the existing report ID. This is code-complete but still needs live Supabase tests for concurrent submissions and near-duplicate behavior.
+
+
+### Extracted versus analyst-confirmed indicators
+
+Added explicit indicator verification states: extracted, confirmed, and rejected. New machine-extracted observables remain unverified by default. Approved analysts can confirm or reject each indicator with an optional note; the database records reviewer, timestamp, state transition, and audit event transactionally. The private report view exposes these controls and includes indicator decisions in the analyst-only timeline. The migration and live authorization/rollback tests remain pending.
