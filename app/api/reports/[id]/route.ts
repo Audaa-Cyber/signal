@@ -1,38 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { logOperationalEvent } from "@/lib/logger";
+import { readBoundedJsonObject } from "@/lib/request-json";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-async function readReviewPayload(request: NextRequest): Promise<{ payload?: { action?: string; note?: string }; error?: string; status?: number }> {
-  const reader = request.body?.getReader();
-  if (!reader) return { status: 400, error: "Request body is required." };
-  const decoder = new TextDecoder();
-  let body = "";
-  let size = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > 4096) {
-        await reader.cancel();
-        return { status: 413, error: "Review request is too large." };
-      }
-      body += decoder.decode(value, { stream: true });
-    }
-    body += decoder.decode();
-    const parsed: unknown = JSON.parse(body);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      return { status: 400, error: "Request body must be a JSON object." };
-    }
-    return { payload: parsed as { action?: string; note?: string } };
-  } catch {
-    return { status: 400, error: "Invalid JSON body." };
-  }
-}
-
 
 export async function GET(
   request: NextRequest,
@@ -89,11 +61,11 @@ export async function POST(
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
   if (!token) return NextResponse.json({ error: "Analyst sign-in required." }, { status: 401 });
 
-  const parsed = await readReviewPayload(request);
-  if (!parsed.payload) {
-    return NextResponse.json({ error: parsed.error ?? "Invalid JSON body." }, { status: parsed.status ?? 400 });
+  const parsed = await readBoundedJsonObject<{ action?: string; note?: string }>(request, 4096);
+  if (!parsed.ok) {
+    return NextResponse.json({ error: parsed.error }, { status: parsed.status });
   }
-  const payload = parsed.payload;
+  const payload = parsed.value;
 
   const action = typeof payload.action === "string" ? payload.action : "";
   const note = typeof payload.note === "string" ? payload.note.trim() : "";
