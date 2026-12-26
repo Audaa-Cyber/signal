@@ -58,6 +58,11 @@ This file records implementation milestones. Git commit history remains the cano
 - Replaced reuse of the Supabase service-role key as the HMAC key with a dedicated `RATE_LIMIT_HMAC_SECRET`.
 - Added the new environment variable to `.env.example` and documented generation and rotation guidance.
 
+## 2026-12-27: Bounded report request parsing
+
+- Added a streaming 16 KB body cap before JSON parsing.
+- Added explicit JSON-object validation and a 413 response for oversized payloads.
+
 ## Verification notes
 
 The repository changes above were committed through GitHub. No local build, lint, typecheck, live Supabase migration, or end-to-end test has been run as part of this work. Implementation is not equivalent to verified behavior.
