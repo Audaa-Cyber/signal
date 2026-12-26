@@ -96,8 +96,10 @@ test("labelled extraction evaluation cases", () => {
 test("source-evidence validation supports payment and brand values without inventing them", () => {
   assert.equal(hasSourceEvidence("payment", "0xA1B2C3D4", "Pay to 0xA1B2C3D4 before the deadline"), true);
   assert.equal(hasSourceEvidence("payment", "0xDEADBEEF", "Pay to 0xA1B2C3D4"), false);
+  assert.equal(hasSourceEvidence("payment", "0xA1B2C3D4", "Pay to 0xA1B2C3D4FF"), false);
   assert.equal(hasSourceEvidence("brand", "ExampleBank", "The sender impersonates ExampleBank support"), true);
   assert.equal(hasSourceEvidence("brand", "OtherBank", "The sender impersonates ExampleBank support"), false);
+  assert.equal(hasSourceEvidence("brand", "ExampleBank", "The sender impersonates OtherExampleBank support"), false);
 });
 
 test("international phone extraction accepts valid long numbers and rejects short codes", () => {
