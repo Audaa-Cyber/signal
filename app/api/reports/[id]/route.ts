@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
+import { logOperationalEvent } from "@/lib/logger";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -74,6 +75,7 @@ export async function GET(
 
     return NextResponse.json({ report, indicators: indicators ?? [], auditEvents: auditEvents ?? [] }, { headers: { "Cache-Control": "private, no-store" } });
   } catch {
+    logOperationalEvent("analyst_report_read_failed", "error", { code: "report_read_service_error", status: 503 });
     return NextResponse.json({ error: "The analyst report service is temporarily unavailable." }, { status: 503 });
   }
 }
@@ -132,6 +134,7 @@ export async function POST(
 
     return NextResponse.json({ result: data }, { headers: { "Cache-Control": "private, no-store" } });
   } catch {
+    logOperationalEvent("analyst_report_review_failed", "error", { code: "report_review_service_error", status: 503 });
     return NextResponse.json({ error: "The report review service is temporarily unavailable." }, { status: 503 });
   }
 }
