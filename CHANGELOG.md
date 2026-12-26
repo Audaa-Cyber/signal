@@ -4,6 +4,11 @@ Notable project changes are recorded here. This is a human-readable summary; Git
 
 ## Unreleased
 
+- Added exact duplicate report suppression using normalized text plus submitted type/URL, transaction advisory locking, and exact-value comparison. Near-duplicate wording is not merged or suppressed.
+- The report form now explains when an exact duplicate was already received without revealing the existing report ID.
+
+
+
 - Centralized streaming JSON parsing with hard byte limits and applied it to report submissions and campaign/report moderation endpoints.
 - Added regression tests for malformed JSON, non-object payloads, oversized bodies, and valid bounded objects.
 
