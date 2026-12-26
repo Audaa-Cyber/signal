@@ -33,7 +33,7 @@ export function hasSourceEvidence(type: Indicator["type"], value: string, source
   const token = normalized.replace(/[^a-z0-9]/g, "");
   if (normalized.length <= 2 || !token) return false;
   if (type === "handle") {
-    const handles = source.toLowerCase().match(/(?<![a-z0-9._%+-])@[a-z0-9_]{3,}/g) ?? [];
+    const handles: string[] = source.toLowerCase().match(/(?<![a-z0-9._%+-])@[a-z0-9_]{3,}/g) ?? [];
     return handles.includes(normalized);
   }
   return source.toLowerCase().replace(/[^a-z0-9]/g, "").includes(token);
