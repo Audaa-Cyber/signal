@@ -61,6 +61,10 @@ The intelligence suite now also tests source-evidence validation for AI-proposed
 
 Added a dependency audit summary to CI. The first audit identified one moderate Next.js advisory and one high-severity transitive PostCSS advisory. Updated the app to Next.js 15.5.31 and overrode PostCSS to 8.5.35, staying on Next.js 15. GitHub Actions run #141 confirmed zero npm audit vulnerabilities and passed typecheck, lint, tests, and production build.
 
+### Private analyst source evidence
+
+Added a role-protected report detail endpoint and evidence page. Approved analysts can inspect the original submission, submitted URL, and extracted indicators; phone and payment values are masked by default. Campaign investigations link to live report records, while simulated reports remain non-interactive.
+
 ## Current status
 
 - [x] Initial product and application foundation.
