@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { extractIndicators } from "../lib/intelligence";
+import { extractIndicators, hasSourceEvidence } from "../lib/intelligence";
 
 test("normalizes URL domains and removes scheme, www, and path", () => {
   const result = extractIndicators("The message points to HTTPS://WWW.Example.com/login?next=wallet");
@@ -29,4 +29,14 @@ test("keeps classifications explicitly preliminary", () => {
   assert.equal(result.category, "Phishing");
   assert.ok(result.tactics.includes("credential harvesting language"));
   assert.match(result.summary, /unverified/i);
+});
+
+test("AI indicator validation rejects values not present in the source", () => {
+  assert.equal(hasSourceEvidence("domain", "evil.example", "The message links to example.com"), false);
+  assert.equal(hasSourceEvidence("domain", "example.com", "The message links to https://example.com/login"), true);
+});
+
+test("AI indicator validation does not infer a handle from an email address", () => {
+  assert.equal(hasSourceEvidence("handle", "@example", "Email support@example.com"), false);
+  assert.equal(hasSourceEvidence("handle", "@real_support", "Contact @real_support"), true);
 });
