@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
       return value && normalized_value ? [{ type: indicator.type, value, normalized_value }] : [];
     });
 
-    const { data: ingestion, error: ingestionError } = await supabase.rpc("ingest_report", {
+    const { data: ingestion, error: ingestionError } = await supabase.rpc("ingest_report_deduplicated", {
       p_content: content,
       p_category: extracted.category.slice(0, 80),
       p_submitted_type: submittedType,
@@ -79,18 +79,20 @@ export async function POST(request: NextRequest) {
     const result = ingestion as {
       reportId: string;
       createdAt: string;
+      duplicate?: boolean;
       correlation: Record<string, unknown>;
     };
 
     return NextResponse.json({
-      reportId: result.reportId,
+      reportId: result.duplicate ? null : result.reportId,
+      duplicate: result.duplicate ?? false,
       createdAt: result.createdAt,
       category: extracted.category,
       indicators: safeIndicators,
       tactics: extracted.tactics,
       summary: extracted.summary,
       correlation: result.correlation
-    }, { status: 201 });
+    }, { status: result.duplicate ? 200 : 201 });
   } catch (error) {
     logOperationalEvent("report_ingestion_failed", "error", { code: "ingest_rpc_or_extraction_error", status: 500 });
     const message = error instanceof Error ? error.message : "Unable to save report.";
