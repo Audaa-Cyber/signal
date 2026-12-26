@@ -188,3 +188,11 @@ Verification: GitHub Actions run #273 passed the trusted-proxy implementation an
 - Added confirm/reject controls to the private report evidence viewer and included indicator audit events in the report's private timeline.
 - GitHub Actions run #351 passed typecheck, lint, regression tests, dependency audit, and production build for the indicator verification workflow and public campaign read-model updates.
 - Live database authorization, state transitions, and rollback tests remain pending.
+
+
+## 2026-12-27: Reproducible dependency installs
+
+- Used a temporary GitHub Actions artifact to capture the npm-generated lockfile, then committed it as `152801ba` (`chore: commit npm lockfile`).
+- Switched CI from `npm install` to `npm ci` and enabled npm caching through `actions/setup-node`.
+- Updated local setup instructions to use `npm ci`.
+- CI run #357 passed with the artifact-export workflow. CI run #367 is queued to verify the final lockfile-backed `npm ci` workflow.
