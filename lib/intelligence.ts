@@ -19,7 +19,12 @@ function normalize(type: Indicator["type"], value: string) {
       const hostname = new URL("https://" + host).hostname.replace(/^www\./, "").toLowerCase();
       const labels = hostname.split(".");
       const tld = labels.at(-1) ?? "";
-      if (labels.length < 2 || !/^(?:[a-z]{2,63}|xn--[a-z0-9-]{2,})$/.test(tld)) return "";
+      const validLabels = labels.every((label) =>
+        label.length > 0 && label.length <= 63 &&
+        /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label)
+      );
+      if (hostname.length > 253 || labels.length < 2 || !validLabels ||
+        !/^(?:[a-z]{2,63}|xn--[a-z0-9-]{2,})$/.test(tld)) return "";
       return hostname;
     } catch {
       return "";
