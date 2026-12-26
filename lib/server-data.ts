@@ -1,5 +1,6 @@
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { campaigns as demoCampaigns, reports as demoReports } from "@/lib/data";
+import { redactPublicText } from "@/lib/redaction";
 
 export type PublicReport = {
   id: string;
@@ -138,7 +139,7 @@ export async function getCampaignDetail(id: string) {
     id: campaign.id, name: campaign.name, category: campaign.category,
     reports: reportIds.length, confidence: campaign.confidence_label,
     updated: relativeTime(campaign.updated_at), indicators: uniqueIndicators,
-    simulated: campaign.is_simulated, status: campaign.status, summary: campaign.summary,
+    simulated: campaign.is_simulated, status: campaign.status, summary: redactPublicText(campaign.summary),
     evidence: evidenceWithIndicators,
     relatedReports: (reportRows ?? []).map((item) => ({
       id: item.id, title: titleFor(item.submitted_type, item.category),
