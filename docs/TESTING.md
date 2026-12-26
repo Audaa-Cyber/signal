@@ -51,7 +51,10 @@ Run `npm test`. The current suite covers URL/domain normalization, phone normali
 - Dismissed campaigns cannot be changed through the review API.
 - Every successful action creates an audit event with actor, previous/new state, note, and timestamp.
 - A forced audit insert failure rolls back the campaign status update.
-- Anonymous users cannot read audit events or analyst profiles.
+- Anonymous users cannot read audit events, analyst profiles, or raw report details.
+- Authenticated non-analysts cannot read raw report details.
+- Approved analysts can view source report content and extracted indicators.
+- Phone and payment values are masked by default in the analyst report view.
 - The application role cannot update or delete existing audit events.
 
 ## Privacy and authorization cases
