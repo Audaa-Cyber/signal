@@ -22,6 +22,8 @@ export type PublicCampaign = {
   simulated: boolean;
 };
 
+export type DashboardStats = { reports: number; campaigns: number; indicators: number; review: number };
+
 const configured = () => Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
 
 function relativeTime(value: string) {
@@ -30,6 +32,11 @@ function relativeTime(value: string) {
   if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
   if (seconds < 86400) return `${Math.floor(seconds / 3600)} hr ago`;
   return `${Math.floor(seconds / 86400)} days ago`;
+}
+
+function displayIndicator(type: string, value: string) {
+  if (type === "phone" || type === "payment") return `${type}: •••••${value.slice(-3)}`;
+  return `${type}: ${value}`;
 }
 
 function titleFor(type: string, category: string) {
@@ -81,7 +88,7 @@ export async function getCampaigns(): Promise<PublicCampaign[]> {
   return rows.map((item) => {
     const linked = (links ?? []).filter((link) => link.campaign_id === item.id);
     const values = (indicators ?? []).filter((indicator) => linked.some((link) => link.report_id === indicator.report_id));
-    const unique = [...new Set(values.map((indicator) => `${indicator.type}: ${indicator.value}`))];
+    const unique = [...new Set(values.map((indicator) => displayIndicator(indicator.type, indicator.value)))];
     return {
       id: item.id, name: item.name, category: item.category,
       reports: linked.length, confidence: item.confidence_label,
@@ -112,7 +119,7 @@ export async function getCampaignDetail(id: string) {
     reportIds.length ? supabase.from("reports").select("id,category,submitted_type,status,is_simulated,created_at").in("id", reportIds).order("created_at", { ascending: false }) : Promise.resolve({ data: [], error: null }),
   ]);
   if (indicatorError || evidenceError || reportsError) throw new Error("Could not load complete campaign evidence.");
-  const uniqueIndicators = [...new Set((indicators ?? []).map((item) => `${item.type}: ${item.value}`))];
+  const uniqueIndicators = [...new Set((indicators ?? []).map((item) => displayIndicator(item.type, item.value)))];
   return {
     id: campaign.id, name: campaign.name, category: campaign.category,
     reports: reportIds.length, confidence: campaign.confidence_label,
@@ -124,5 +131,32 @@ export async function getCampaignDetail(id: string) {
       category: item.category, time: relativeTime(item.created_at),
       status: item.status, simulated: item.is_simulated,
     })),
+  };
+}
+
+export async function getDashboardStats(): Promise<DashboardStats> {
+  if (!configured()) {
+    return {
+      reports: demoReports.length,
+      campaigns: demoCampaigns.length,
+      indicators: demoCampaigns.reduce((total, item) => total + item.indicators.length, 0),
+      review: demoReports.filter((item) => item.status === "Review").length,
+    };
+  }
+  const supabase = getSupabaseAdmin();
+  const [reports, campaigns, indicators, review] = await Promise.all([
+    supabase.from("reports").select("id", { count: "exact", head: true }),
+    supabase.from("campaigns").select("id", { count: "exact", head: true }).neq("status", "dismissed"),
+    supabase.from("indicators").select("id", { count: "exact", head: true }),
+    supabase.from("reports").select("id", { count: "exact", head: true }).eq("status", "review"),
+  ]);
+  if (reports.error || campaigns.error || indicators.error || review.error) {
+    throw new Error("Could not load dashboard metrics from the intelligence database.");
+  }
+  return {
+    reports: reports.count ?? 0,
+    campaigns: campaigns.count ?? 0,
+    indicators: indicators.count ?? 0,
+    review: review.count ?? 0,
   };
 }
