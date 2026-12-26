@@ -42,7 +42,7 @@ Additional analysts should receive the `analyst` role. Reserve `admin` for peopl
 | Confirm finding | `confirmed` | Analyst reviewed |
 | Dismiss campaign | `dismissed` | Dismissed |
 
-A dismissed campaign cannot be changed through this workflow. A separate, explicitly authorized appeal/reopen process would be required if that policy changes.
+A dismissed campaign cannot be changed through this workflow. It remains available by its direct investigation URL so approved analysts can inspect its audit history, but it is omitted from the active campaign list. A separate, explicitly authorized appeal/reopen process would be required if that policy changes.
 
 ## Audit history
 
