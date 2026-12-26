@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Activity, Bell, ChevronRight, Crosshair, FileSearch, Fingerprint, Globe2, Layers3, Plus, Radio, ShieldAlert, ShieldCheck, Signal, Database } from "lucide-react";
 import { CircuitFlash } from "@/components/circuit-flash";
 import { ContourTide } from "@/components/contour-tide";
-import { getCampaigns, getRecentReports } from "@/lib/server-data";
+import { getCampaigns, getRecentReports, getDashboardStats } from "@/lib/server-data";
 
 const nav = [
   { label: "Overview", href: "/", icon: Activity },
@@ -10,15 +10,16 @@ const nav = [
   { label: "Campaigns", href: "/campaigns", icon: Layers3 },
   { label: "Intelligence feed", href: "/feed", icon: Radio },
 ];
-const stats = [
-  { label: "Reports analyzed", value: "1,284", change: "+18.6%", icon: FileSearch },
-  { label: "Possible campaigns", value: "36", change: "+4 this week", icon: Crosshair },
-  { label: "Indicators connected", value: "892", change: "+12.3%", icon: Fingerprint },
-  { label: "Threats under review", value: "09", change: "Needs attention", icon: ShieldAlert },
-];
+
 
 export default async function Dashboard() {
-  const [campaigns, reports] = await Promise.all([getCampaigns(), getRecentReports()]);
+  const [campaigns, reports, metrics] = await Promise.all([getCampaigns(), getRecentReports(), getDashboardStats()]);
+  const stats = [
+    { label: "Reports analyzed", value: metrics.reports.toLocaleString(), change: "Total reports", icon: FileSearch },
+    { label: "Possible campaigns", value: metrics.campaigns.toLocaleString(), change: "Unresolved clusters", icon: Crosshair },
+    { label: "Indicators extracted", value: metrics.indicators.toLocaleString(), change: "Stored observables", icon: Fingerprint },
+    { label: "Reports under review", value: metrics.review.toLocaleString(), change: "Needs attention", icon: ShieldAlert },
+  ];
   const hasLiveData = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
   return (
     <div className="min-h-screen bg-[#080a0d]">
@@ -41,7 +42,7 @@ export default async function Dashboard() {
           <div className="flex items-center gap-3"><div className="hidden items-center gap-2 rounded-full border border-white/[.08] px-3 py-2 text-[11px] text-slate-400 sm:flex"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400"/> Network operational</div><button aria-label="Notifications" className="rounded-xl border border-white/[.08] p-2.5 text-slate-400"><Bell size={16}/></button><Link href="/report" className="flex items-center gap-2 rounded-xl bg-[#dce9ff] px-4 py-2.5 text-xs font-semibold text-[#11151B] transition hover:bg-white"><Plus size={15}/> Report threat</Link></div>
         </header>
 
-        <section className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{stats.map(({label,value,change,icon:Icon},i)=><div key={label} className="panel p-4"><div className="mb-5 flex items-center justify-between"><span className="text-xs text-slate-400">{label}</span><Icon size={16} className="text-slate-500"/></div><div className="flex items-end justify-between"><div className="metric-value text-[28px] font-semibold">{value}</div><span className={`text-[10px] ${i===3?"text-amber-300":"text-emerald-300"}`}>{i===3?"• ":"↗ "}{change}</span></div></div>)}</section>
+        <section className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{stats.map(({label,value,change,icon:Icon},i)=><div key={label} className="panel p-4"><div className="mb-5 flex items-center justify-between"><span className="text-xs text-slate-400">{label}</span><Icon size={16} className="text-slate-500"/></div><div className="flex items-end justify-between"><div className="metric-value text-[28px] font-semibold">{value}</div><span className={`text-[10px] ${i===3 && metrics.review > 0 ? "text-amber-300" : "text-slate-500"}`}>{change}</span></div></div>)}</section>
 
         <section className="panel relative mb-6 min-h-[290px] overflow-hidden">
           <CircuitFlash colors={["#D7DEE8", "#E8EDF4"]} backgroundColor="#0e1116" shape="rect" points={18} labels={4} rays={0.45} speed={0.7} interactive intro/>
