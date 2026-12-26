@@ -27,6 +27,7 @@ export function CampaignReviewControls({
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [auditEvents, setAuditEvents] = useState<AuditEvent[]>([]);
+  const [analystAuthorized, setAnalystAuthorized] = useState<boolean | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -55,11 +56,19 @@ export function CampaignReviewControls({
   useEffect(() => {
     if (!session?.access_token || simulated) return;
     let active = true;
+    setAnalystAuthorized(null);
     fetch("/api/campaigns/" + campaignId + "/review", { headers: { Authorization: "Bearer " + session.access_token } })
       .then(async (response) => {
         const body = await response.json();
+        if (response.status === 403) {
+          if (active) setAnalystAuthorized(false);
+          return;
+        }
         if (!response.ok) throw new Error(body.error ?? "Audit history could not be loaded.");
-        if (active) setAuditEvents(body.events ?? []);
+        if (active) {
+          setAnalystAuthorized(true);
+          setAuditEvents(body.events ?? []);
+        }
       })
       .catch((caught) => { if (active) setError(caught instanceof Error ? caught.message : "Audit history could not be loaded."); });
     return () => { active = false; };
@@ -116,6 +125,8 @@ export function CampaignReviewControls({
     {simulated ? <p className="mt-4 rounded-lg border border-amber-300/15 bg-amber-300/[.04] p-3 text-xs text-amber-100/80">Demo campaigns are illustrative and cannot be moderated.</p>
       : authLoading ? <p className="mt-4 text-xs text-slate-500">Checking analyst session...</p>
       : !session ? <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/[.07] bg-white/[.02] p-3"><span className="text-xs text-slate-400">Sign in with an approved analyst account to review this campaign.</span><Link href="/analyst/login" className="rounded-lg border border-slate-200/15 px-3 py-2 text-[10px] text-slate-200 hover:bg-white/[.05]">Analyst sign in</Link></div>
+      : analystAuthorized === null ? <p className="mt-4 text-xs text-slate-500">Verifying analyst permissions...</p>
+      : !analystAuthorized ? <p className="mt-4 rounded-lg border border-amber-300/15 bg-amber-300/[.04] p-3 text-xs text-amber-100/80">This account is signed in but has not been approved for analyst actions.</p>
       : <div className="mt-4">
         <label className="block"><span className="mb-2 block text-[10px] uppercase tracking-wider text-slate-500">Review note (optional)</span><textarea value={note} onChange={(event)=>setNote(event.target.value)} maxLength={1000} rows={2} placeholder="Record the reason for this decision..." className="w-full resize-y rounded-lg border border-white/[.08] bg-white/[.025] px-3 py-2 text-xs text-slate-200 outline-none focus:border-slate-300/30"/></label>
         {status === "dismissed" ? <p className="text-xs text-slate-500">This campaign has been dismissed. It cannot be reopened through this review flow.</p> : null}
