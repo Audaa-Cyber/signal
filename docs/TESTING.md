@@ -6,7 +6,7 @@ GitHub Actions run #73 passed dependency installation, typecheck, lint, and prod
 
 ## Local checks
 
-The latest changes have not yet been verified by a local run. The user's registered desktop is currently offline, so do not mark these checks complete until the project workspace is reachable.
+The latest changes have not yet been verified by a local run or a completed CI run. The user's registered desktop is currently offline, so do not mark these checks complete until the project workspace is reachable. The user's registered desktop is currently offline, so do not mark these checks complete until the project workspace is reachable.
 
 - npm install
 - npm run typecheck
@@ -26,6 +26,7 @@ Run `npm test`. The current suite covers URL/domain normalization, phone normali
 - Reject content shorter than 20 characters.
 - Reject content longer than 12,000 characters.
 - Reject non-HTTP(S) submitted URL schemes.
+- Unit-test report payload validation for malformed JSON objects, content bounds, URL bounds, and valid values.
 - Accept valid report payloads when Supabase is configured.
 - Return a safe service-unavailable response when database configuration or the rate-limit RPC is unavailable.
 - Accept the first five submissions in a window.
@@ -33,6 +34,9 @@ Run `npm test`. The current suite covers URL/domain normalization, phone normali
 - Allow requests again after the window expires.
 - Verify concurrent submissions cannot exceed the configured counter.
 - Verify raw IP addresses are never inserted into the rate-limit table.
+- Production report submission returns 503 when `TRUSTED_CLIENT_IP_HEADER` is missing, invalid, or absent from the request.
+- Accept only a single valid IP value from the explicitly configured proxy-controlled header; reject comma-separated forwarding chains.
+- Local development uses loopback only when the trusted proxy header is absent.
 - Verify production returns HTTP 503 when `TRUSTED_CLIENT_IP_HEADER` is missing, invalid, or absent from the request.
 - Verify a configured single-IP proxy header is accepted and comma-separated forwarding chains are rejected.
 - Verify local development uses loopback only when the trusted header is absent.
