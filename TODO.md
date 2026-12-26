@@ -7,7 +7,8 @@ This is the active engineering checklist. A task is not marked complete merely b
 ## Current milestone: secure ingestion
 
 - [x] Replace process-local in-memory throttling with a Supabase-backed atomic rate-limit RPC.
-- [x] HMAC-hash the client IP before sending the key to Supabase; do not persist raw IP addresses.
+- [x] HMAC-hash the client IP with a dedicated server-side secret before sending the key to Supabase; do not persist raw IP addresses.
+- [ ] Configure `RATE_LIMIT_HMAC_SECRET` in local and production environments and verify missing-secret behavior.
 - [x] Restrict the rate-limit RPC to the Supabase service role.
 - [ ] Apply the updated supabase/schema.sql to the connected Supabase project.
 - [ ] Verify missing/malformed Supabase configuration returns a controlled 503 without bypassing throttling.
