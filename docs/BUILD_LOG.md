@@ -99,6 +99,8 @@ This file records implementation milestones. Git commit history remains the cano
 - Changed campaign list and detail read models to derive shared indicators from stored `report_evidence.indicator_id` references.
 - Campaign investigations now display the exact masked indicator associated with each evidence row instead of implying every indicator in linked reports is shared.
 
+- Initial CI caught missing `id`/`indicator_id` fields in the updated read queries; the selects were corrected. The follow-up run passed typecheck, lint, and tests; production build is pending.
+
 ## Verification notes
 
 - GitHub Actions run #73 passed typecheck, lint, and production build for the initial live-read/transactional ingestion baseline.
