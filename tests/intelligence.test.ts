@@ -1,3 +1,4 @@
+import { validateReportPayload } from "../lib/report-validation";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -98,4 +99,26 @@ test("rejects malformed host labels instead of extracting a valid-looking suffix
   const result = extractIndicators("Open https://-bad-.example/login and https://good.example/path");
   assert.ok(!result.indicators.some((item) => item.type === "domain" && item.normalized_value === "bad-.example"));
   assert.ok(result.indicators.some((item) => item.type === "domain" && item.normalized_value === "good.example"));
+});
+
+
+test("report payload validation rejects malformed objects and short content", () => {
+  assert.equal(validateReportPayload(null).ok, false);
+  assert.equal(validateReportPayload([]).ok, false);
+  assert.equal(validateReportPayload({ content: "too short" }).ok, false);
+});
+
+test("report payload validation rejects unsafe URL schemes and oversized values", () => {
+  assert.equal(validateReportPayload({ content: "A suspicious message that is long enough", url: "javascript:alert(1)" }).ok, false);
+  assert.equal(validateReportPayload({ content: "A suspicious message that is long enough", url: "https://example.com/" + "a".repeat(2050) }).ok, false);
+  assert.equal(validateReportPayload({ content: "x".repeat(12_001) }).ok, false);
+});
+
+test("report payload validation accepts valid submissions and bounds the submitted type", () => {
+  const result = validateReportPayload({ content: "A suspicious message that is long enough", url: "https://example.com/path", kind: "Suspicious website or URL" });
+  assert.equal(result.ok, true);
+  if (result.ok) {
+    assert.equal(result.value.suppliedUrl, "https://example.com/path");
+    assert.equal(result.value.submittedType, "Suspicious website or URL");
+  }
 });
