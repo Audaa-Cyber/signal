@@ -65,4 +65,9 @@ This file records implementation milestones. Git commit history remains the cano
 
 ## Verification notes
 
+- GitHub Actions run #73 passed typecheck, lint, and production build for the initial live-read/transactional ingestion baseline.
+- GitHub Actions run #83 passed typecheck, lint, and production build for analyst moderation and audit-history UI/API.
+- GitHub Actions run #105 passed typecheck, lint, and production build after the dedicated HMAC secret and streaming request-body limit were added.
+- Supabase SQL application, live authorization, rate-limit behavior, transaction rollback, and browser end-to-end flows remain unverified.
+
 The repository changes above were committed through GitHub. No local build, lint, typecheck, live Supabase migration, or end-to-end test has been run as part of this work. Implementation is not equivalent to verified behavior.
