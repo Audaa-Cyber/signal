@@ -39,6 +39,10 @@ Replaced the in-memory request limiter with a database-backed atomic rate-limit 
 
 Replaced the report API's sequence of separate database writes with one SECURITY INVOKER PostgreSQL function. Report creation, indicator storage, exact-match campaign selection, campaign membership, and evidence creation now share a single transaction. Transaction-level advisory locks serialize reports sharing exact indicators. This is committed but still needs to be applied and tested against the actual Signal Supabase database.
 
+### Analyst moderation foundation
+
+Added email magic-link authentication for analysts, explicit analyst/admin role assignment, campaign review/confirm/dismiss actions, and a transactional audit event. The campaign investigation page now exposes analyst controls and analyst-only audit history. Demo campaigns and dismissed campaigns cannot be moderated. The schema must still be applied to the dedicated Signal Supabase project and the flow must pass live authorization and rollback tests.
+
 ## Current status
 
 - [x] Initial product and application foundation.
@@ -49,7 +53,8 @@ Replaced the report API's sequence of separate database writes with one SECURITY
 - [ ] Add automated tests and run local typecheck, lint, and build.
 - [x] Implement transactional report creation and campaign correlation.
 - [ ] Verify transactional rollback and concurrent matching against the Signal database.
-- [ ] Build analyst review and audit history.
+- [x] Implement analyst review and audit history.
+- [ ] Apply and verify analyst moderation against the Signal Supabase database.
 - [ ] Improve extraction quality with labelled evaluation data.
 - [ ] Complete production security and deployment verification.
 
