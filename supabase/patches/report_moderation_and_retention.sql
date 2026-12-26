@@ -145,7 +145,7 @@ create index if not exists reports_content_fingerprint_idx
   )
   where is_simulated = false;
 
-create or replace function public.ingest_report_deduplicated(
+create or replace function public.ingest_report_with_duplicate_check(
   p_content text,
   p_category text,
   p_submitted_type text,
@@ -161,7 +161,8 @@ declare
   normalized_content text;
   fingerprint text;
   existing_report_id uuid;
-  existing_created_at timestamptz;
+  ingestion_result jsonb;
+  duplicate_candidate boolean := false;
 begin
   if p_content is null or length(btrim(p_content)) < 20 or length(p_content) > 12000 then
     raise exception 'Invalid report content';
@@ -200,8 +201,8 @@ begin
 
   perform pg_advisory_xact_lock(hashtextextended('report-duplicate:' || fingerprint, 0));
 
-  select id, created_at
-    into existing_report_id, existing_created_at
+  select id
+    into existing_report_id
   from public.reports
   where is_simulated = false
     and md5(lower(regexp_replace(btrim(content), '[[:space:]]+', ' ', 'g'))) = md5(normalized_content)
@@ -211,29 +212,25 @@ begin
   order by created_at desc
   limit 1;
 
-  if existing_report_id is not null then
-    return jsonb_build_object(
-      'reportId', existing_report_id,
-      'createdAt', existing_created_at,
-      'duplicate', true,
-      'correlation', jsonb_build_object(
-        'status', 'duplicate',
-        'note', 'An exact matching submission already exists. The report was not inserted again.'
-      )
-    );
-  end if;
+  duplicate_candidate := existing_report_id is not null;
 
-  return public.ingest_report(
+  -- Always preserve this submission as an independent report. Exact duplicate
+  -- detection is metadata only; it must not suppress independent community evidence.
+  ingestion_result := public.ingest_report(
     p_content,
     p_category,
     p_submitted_type,
     p_submitted_url,
     p_indicators
   );
+
+  return ingestion_result || jsonb_build_object(
+    'duplicateCandidate', duplicate_candidate
+  );
 end;
 $$;
 
-revoke all on function public.ingest_report_deduplicated(text, text, text, text, jsonb)
+revoke all on function public.ingest_report_with_duplicate_check(text, text, text, text, jsonb)
   from public, anon, authenticated;
-grant execute on function public.ingest_report_deduplicated(text, text, text, text, jsonb)
+grant execute on function public.ingest_report_with_duplicate_check(text, text, text, text, jsonb)
   to service_role;
