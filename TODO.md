@@ -47,7 +47,8 @@ This is the active engineering checklist. A task is not marked complete merely b
 
 - [ ] Add empty, loading, error, and success states to all data-backed views.
 - [ ] Add structured logging without raw report text or personal identifiers.
-- [ ] Add production-grade distributed abuse protection.
+- [x] Replace process-local throttling with a database-backed shared rate limit.
+- [ ] Add bot detection, abuse monitoring, trusted-proxy verification, and edge-level quotas.
 - [ ] Add automated CI checks for typecheck, lint, and build.
 - [ ] Run local typecheck, lint, and production build.
 - [ ] Deploy and verify the full report-to-investigation flow.
