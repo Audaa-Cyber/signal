@@ -16,7 +16,7 @@ This roadmap is ordered by dependency and risk, not by visual feature appeal.
 
 - [x] Add an initial labelled evaluation dataset for domains, handles, international phones, payment identifiers, and brands; expand it before calibration.
 - [ ] Continue improving indicator extraction and normalization; malformed domain-label filtering and payload validation are now covered by regression tests.
-- [ ] Add deduplication and conflict handling.
+- [ ] Add exact duplicate-report detection and conflict handling.
 - [ ] Evaluate match weights and threshold using labelled cases.
 - [ ] Keep heuristic scores separate from calibrated confidence.
 - [ ] Add indicator provenance and extraction method metadata.
