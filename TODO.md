@@ -56,7 +56,7 @@ This is the active engineering checklist. A task is not marked complete merely b
 - [ ] Add bot detection, abuse monitoring, trusted-proxy verification, and edge-level quotas.
 - [x] Configure GitHub Actions to run typecheck, lint, and build.
 - [x] Get a green CI run for the application baseline (GitHub Actions run #73).
-- [ ] Get a green CI run on the latest analyst workflow commit.
+- [x] Get a green CI run for analyst moderation and bounded report parsing (GitHub Actions run #105).
 - [ ] Commit package-lock.json and switch CI to npm ci with dependency caching.
 - [ ] Run local typecheck, lint, and production build.
 - [ ] Deploy and verify the full report-to-investigation flow.
