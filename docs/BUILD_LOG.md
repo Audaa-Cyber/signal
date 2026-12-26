@@ -24,7 +24,7 @@ This file records implementation milestones. Git commit history remains the cano
 - Replaced the process-local rate limiter with a Supabase RPC call.
 - HMAC-hashed the client IP with the server-side service-role key before persistence.
 - Added an atomic rate-limit table/function to the schema.
-- Restricted function execution to the Supabase service role.
+- Restricted function execution to the Supabase service role, used SECURITY INVOKER with an empty search path, and explicitly restricted table grants.
 - Added controlled 503 behavior when Supabase or the rate-limit RPC is unavailable.
 - Added TODO, PRD, database, security, testing, roadmap, decisions, changelog, and journal documentation.
 - Updated README, architecture, and threat-model documentation.
