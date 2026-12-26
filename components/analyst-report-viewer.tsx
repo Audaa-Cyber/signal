@@ -17,6 +17,7 @@ type ReportDetail = {
   created_at: string;
 };
 type ReportIndicator = { id: string; type: string; value: string; normalized_value: string };
+type ReportAuditEvent = { id: string; action: string; note: string | null; created_at: string; previous_state: Record<string, unknown>; new_state: Record<string, unknown> };
 
 export function AnalystReportViewer({ reportId }: { reportId: string }) {
   const [session, setSession] = useState<Session | null>(null);
@@ -25,6 +26,10 @@ export function AnalystReportViewer({ reportId }: { reportId: string }) {
   const [authorized, setAuthorized] = useState<boolean | null>(null);
   const [report, setReport] = useState<ReportDetail | null>(null);
   const [indicators, setIndicators] = useState<ReportIndicator[]>([]);
+  const [auditEvents, setAuditEvents] = useState<ReportAuditEvent[]>([]);
+  const [reviewNote, setReviewNote] = useState("");
+  const [reviewBusy, setReviewBusy] = useState(false);
+  const [reviewMessage, setReviewMessage] = useState("");
   const [showSensitive, setShowSensitive] = useState(false);
   const [error, setError] = useState("");
 
@@ -72,6 +77,7 @@ export function AnalystReportViewer({ reportId }: { reportId: string }) {
         setAuthorized(true);
         setReport(body.report);
         setIndicators(body.indicators ?? []);
+        setAuditEvents(body.auditEvents ?? []);
       }
     }).catch((caught) => {
       if (active) setError(caught instanceof Error ? caught.message : "Report details could not be loaded.");
@@ -80,6 +86,37 @@ export function AnalystReportViewer({ reportId }: { reportId: string }) {
     });
     return () => { active = false; };
   }, [session?.access_token, reportId]);
+
+  async function submitReviewAction(action: "review" | "request_evidence" | "dismiss") {
+    if (!session?.access_token || reviewBusy) return;
+    setReviewBusy(true);
+    setReviewMessage("");
+    try {
+      const response = await fetch("/api/reports/" + reportId, {
+        method: "POST",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
+        body: JSON.stringify({ action, note: reviewNote }),
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error ?? "The review action could not be saved.");
+      setReviewMessage("Review action recorded.");
+      setReviewNote("");
+      const refreshed = await fetch("/api/reports/" + reportId, {
+        cache: "no-store",
+        headers: { Authorization: "Bearer " + session.access_token },
+      });
+      const latest = await refreshed.json();
+      if (refreshed.ok) {
+        setReport(latest.report);
+        setAuditEvents(latest.auditEvents ?? []);
+      }
+    } catch (caught) {
+      setReviewMessage(caught instanceof Error ? caught.message : "The review action could not be saved.");
+    } finally {
+      setReviewBusy(false);
+    }
+  }
 
   return <section className="space-y-5">
     {authLoading ? <div className="panel p-6 text-sm text-slate-500">Checking analyst session...</div>
@@ -94,6 +131,21 @@ export function AnalystReportViewer({ reportId }: { reportId: string }) {
           <pre className="whitespace-pre-wrap break-words rounded-xl border border-white/[.07] bg-black/20 p-4 font-sans text-xs leading-6 text-slate-200">{report.content}</pre>
           {report.submitted_url && <div className="mt-4"><div className="kicker mb-2">Submitted URL (not fetched)</div><code className="break-all text-xs text-slate-300">{report.submitted_url}</code></div>}
           {report.is_simulated && <p className="mt-4 text-[10px] text-amber-200">This is a simulated record.</p>}
+        </div>
+        <div className="panel p-5">
+          <div className="mb-3"><h2 className="text-sm font-semibold">Analyst review</h2><p className="mt-1 text-[10px] text-slate-500">Actions are recorded in the append-only audit history.</p></div>
+          {report.status === "dismissed" ? <p className="text-xs text-slate-500">This report was dismissed and is read-only.</p> : !report.is_simulated ? <>
+            <textarea value={reviewNote} onChange={(event)=>setReviewNote(event.target.value)} maxLength={1000} rows={2} placeholder="Optional review note. Describe requested evidence when using that action." className="w-full resize-y rounded-lg border border-white/10 bg-black/20 p-3 text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-slate-300/30"/>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" disabled={reviewBusy} onClick={()=>submitReviewAction("review")} className="rounded-lg border border-white/10 px-3 py-2 text-[10px] text-slate-200 disabled:opacity-40">Start review</button>
+              <button type="button" disabled={reviewBusy || reviewNote.trim().length < 5} onClick={()=>submitReviewAction("request_evidence")} className="rounded-lg border border-white/10 px-3 py-2 text-[10px] text-slate-200 disabled:opacity-40">Request evidence</button>
+              <button type="button" disabled={reviewBusy} onClick={()=>submitReviewAction("dismiss")} className="rounded-lg border border-rose-300/20 px-3 py-2 text-[10px] text-rose-200 disabled:opacity-40">Dismiss report</button>
+            </div>
+          </> : <p className="text-xs text-slate-500">Simulated reports cannot be moderated.</p>}
+          {reviewMessage && <p role="status" className="mt-3 text-xs text-slate-400">{reviewMessage}</p>}
+          <div className="mt-5 border-t border-white/[.06] pt-4"><div className="kicker mb-3">Report audit timeline</div>
+            {auditEvents.length ? <div className="space-y-3">{auditEvents.map((event)=><div key={event.id} className="border-l border-white/10 pl-3"><div className="text-xs text-slate-200">{event.action.replaceAll("_"," ")}</div><div className="mt-1 text-[10px] text-slate-500">{new Date(event.created_at).toLocaleString()}</div>{event.note && <p className="mt-1 text-xs text-slate-400">{event.note}</p>}</div>)}</div> : <p className="text-xs text-slate-600">No moderation actions recorded yet.</p>}
+          </div>
         </div>
         <div className="panel p-5">
           <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-sm font-semibold">Extracted indicators</h2><p className="mt-1 text-[10px] text-slate-500">{indicators.length} indicators · extraction is unverified</p></div><button type="button" onClick={()=>setShowSensitive((value)=>!value)} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-[10px] text-slate-300 hover:bg-white/[.04]">{showSensitive ? <EyeOff size={12}/> : <Eye size={12}/>} {showSensitive ? "Mask sensitive values" : "Reveal sensitive values"}</button></div>
