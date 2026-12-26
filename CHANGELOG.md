@@ -4,7 +4,7 @@ Notable project changes are recorded here. This is a human-readable summary; Git
 
 ## Unreleased
 
-- Patched Next.js to 15.5.31 and overrode the transitive PostCSS dependency to 8.5.35; audit verification pending.
+- Patched Next.js to 15.5.31 and overrode the transitive PostCSS dependency to 8.5.35; GitHub Actions run #141 reported zero npm audit vulnerabilities.
 
 - Added regression coverage ensuring AI-proposed domains and handles are present in source evidence.
 
