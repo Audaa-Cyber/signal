@@ -30,7 +30,7 @@ The registry configuration is already in `components.json`, including the Bearer
 2. Run `supabase/schema.sql` in the SQL editor.
 3. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`.
 4. Set a strong `RATE_LIMIT_HMAC_SECRET` separately from the service-role key (generate one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`).
-5. For an existing project, apply `supabase/schema.sql`, then apply migrations in `supabase/migrations/` in filename order before deploying.
+5. For an existing project, apply `supabase/schema.sql`, then apply migrations in `supabase/migrations/ (CLI-generated)` in filename order before deploying.
 6. Never expose the service role key or HMAC secret in a `NEXT_PUBLIC_*` variable.
 
 ## AI extraction
@@ -41,17 +41,17 @@ Set `AI_API_KEY`, `AI_BASE_URL` and `AI_MODEL` to use an OpenAI-compatible chat 
 - Dashboard metrics use live database counts. Campaign investigation pages show stored report links and evidence types, not a fabricated relationship graph. Phone and payment indicator values are masked in campaign views.
 - `POST /api/reports` enforces a 16 KB streaming body limit, validates submissions, calls a Supabase-backed atomic rate-limit RPC, extracts indicators, and calls one transactional RPC to save the report, indicators, campaign links, and evidence together.
 - The rate limit allows five requests per 60 seconds per HMAC-hashed client IP. Raw IP addresses are not written to the rate-limit table; the HMAC uses a dedicated `RATE_LIMIT_HMAC_SECRET`. The RPC is restricted to the service role.
-- The SQL migration must be applied to the Supabase project before the updated endpoint can accept submissions. Runtime verification is still pending.
+- The SQL patch must be applied to the Supabase project before the updated endpoint can accept submissions. Runtime verification is still pending.
 - Matching thresholds are based on shared observable identifiers (domain 40, handle 35, phone 35, payment identifier 40, brand 20). Similar wording alone does not create a campaign.
 - Campaign and report moderation use analyst-only APIs and append-only transactional audit events. The private report viewer supports review, request-more-evidence, and dismissal actions.
 - Public campaign summaries pass through conservative redaction. This is a safeguard, not a guarantee; review summaries before publication.
 - A service-role-only cleanup function removes expired rate-limit rows. Schedule it daily using the target platform's scheduler.
-- SQL migrations, live authorization, throttling, transaction rollback, and browser end-to-end flows still require verification against the dedicated Signal Supabase project.
+- SQL patchs, live authorization, throttling, transaction rollback, and browser end-to-end flows still require verification against the dedicated Signal Supabase project.
 
 ## Analyst moderation and retention
 
 - `POST /api/reports/:id` supports analyst-only `review`, `request_evidence`, and `dismiss` actions. Request-evidence actions require a note and are recorded for analysts; Signal does not currently send a message to the anonymous reporter.
-- Apply `supabase/migrations/202612270001_report_moderation_and_retention.sql` after the base schema. The migration extends audit events to report records and adds `review_report` plus `cleanup_report_rate_limits`.
+- Apply `supabase/patches/report_moderation_and_retention.sql` after the base schema (and after generating the corresponding Supabase CLI migration locally). The migration extends audit events to report records and adds `review_report` plus `cleanup_report_rate_limits`.
 - Schedule `select public.cleanup_report_rate_limits(interval '2 days');` daily. The function rejects retention intervals outside one hour to 90 days.
 
 ## Trust and safety
