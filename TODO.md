@@ -4,7 +4,7 @@ Last updated: 2026-12-27
 
 This is the active engineering checklist. A task is not marked complete merely because code was written; verification evidence is required.
 
-## Current milestone: secure ingestion
+## Current milestone: private investigation workflow and production verification
 
 - [x] Replace process-local in-memory throttling with a Supabase-backed atomic rate-limit RPC.
 - [x] HMAC-hash the client IP with a dedicated server-side secret before sending the key to Supabase; do not persist raw IP addresses.
@@ -40,8 +40,6 @@ This is the active engineering checklist. A task is not marked complete merely b
 - [ ] Verify 401/403 authorization, review actions, audit writes, and rollback behavior against Supabase.
 - [x] Mark analyst report and audit-history API responses private/no-store to prevent caching.
 - [ ] Add report-level moderation actions and request-more-evidence workflow.
-- [x] Add an analyst-only source report view with raw submission and extracted indicators.
-- [x] Link live campaign reports to the private evidence view; keep simulated reports non-interactive.
 - [x] Add an analyst-only source report view with raw submission and extracted indicators.
 - [x] Link live campaign reports to the private evidence view; keep simulated reports non-interactive.
 - [ ] Show the exact evidence supporting each possible campaign link with indicator provenance.
