@@ -14,6 +14,8 @@ GitHub Actions run #73 passed dependency installation, typecheck, lint, and prod
 ## Report API cases
 
 - Reject invalid JSON with HTTP 400.
+- Reject request bodies larger than 16 KB before JSON parsing.
+- Reject non-object JSON payloads.
 - Reject content shorter than 20 characters.
 - Reject content longer than 12,000 characters.
 - Reject non-HTTP(S) submitted URL schemes.
