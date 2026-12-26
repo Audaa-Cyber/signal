@@ -29,8 +29,9 @@ The registry configuration is already in `components.json`, including the Bearer
 1. Create a Supabase project.
 2. Run `supabase/schema.sql` in the SQL editor.
 3. Set `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`.
-4. For an existing project, apply the new `report_rate_limits` table and `consume_report_rate_limit` function from `supabase/schema.sql` before deploying the updated report API.
-5. Never expose the service role key in a `NEXT_PUBLIC_*` variable.
+4. Set a strong `RATE_LIMIT_HMAC_SECRET` separately from the service-role key (generate one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`).
+5. For an existing project, apply the SQL schema in `supabase/schema.sql` before deploying the updated report API.
+6. Never expose the service role key or HMAC secret in a `NEXT_PUBLIC_*` variable.
 
 ## AI extraction
 Set `AI_API_KEY`, `AI_BASE_URL` and `AI_MODEL` to use an OpenAI-compatible chat completions endpoint. Without a key, the API falls back to deterministic pattern extraction. AI output is treated as unverified evidence, not a final verdict.
@@ -39,7 +40,7 @@ Set `AI_API_KEY`, `AI_BASE_URL` and `AI_MODEL` to use an OpenAI-compatible chat 
 - Dashboard, report form, campaign list, campaign detail and intelligence feed are implemented. Dashboard, campaign and report views now read sanitized records from Supabase when configured; otherwise they clearly label the fallback seed dataset as simulated.
 - Dashboard metrics use live database counts. Campaign investigation pages show stored report links and evidence types, not a fabricated relationship graph. Phone and payment indicator values are masked in campaign views.
 - `POST /api/reports` validates submissions, calls a Supabase-backed atomic rate-limit RPC, extracts indicators, and calls one transactional RPC to save the report, indicators, campaign links, and evidence together.
-- The rate limit allows five requests per 60 seconds per HMAC-hashed client IP. Raw IP addresses are not written to the rate-limit table. The RPC is restricted to the service role.
+- The rate limit allows five requests per 60 seconds per HMAC-hashed client IP. Raw IP addresses are not written to the rate-limit table; the HMAC uses a dedicated `RATE_LIMIT_HMAC_SECRET`. The RPC is restricted to the service role.
 - The SQL migration must be applied to the Supabase project before the updated endpoint can accept submissions. Runtime verification is still pending.
 - Matching thresholds are based on shared observable identifiers (domain 40, handle 35, phone 35, payment identifier 40, brand 20). Similar wording alone does not create a campaign.
 - Human review/moderation, report redaction, rate-limit record cleanup, and automated test coverage remain to be built. Transactional ingestion is implemented in SQL but awaits live database verification.
