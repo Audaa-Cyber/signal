@@ -144,3 +144,11 @@ Verification: GitHub Actions has not yet run against this batch at the time of t
 - Corrected campaign timeline privacy: public server-rendered data contains evidence only; campaign audit history and notes are combined with evidence only inside analyst-authorized client UI.
 
 Verification: GitHub Actions run status is pending for the latest changes. The local development device is offline and no local checks were run. No Signal Supabase project is connected, so migrations and live integration tests remain pending.
+
+
+## 2026-12-27: Shared bounded JSON parsing
+
+- Added `readBoundedJsonObject`, a reusable streaming parser that enforces a byte limit before JSON parsing.
+- Applied the 16 KB limit to public report submissions and 4 KB limits to analyst campaign/report moderation requests.
+- Added unit tests for malformed JSON, arrays/non-object payloads, oversized bodies, and valid objects.
+- GitHub Actions run #291/#292 were triggered for the parser and tests; results are pending.
