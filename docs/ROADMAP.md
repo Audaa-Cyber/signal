@@ -7,7 +7,8 @@ This roadmap is ordered by dependency and risk, not by visual feature appeal.
 - [x] Add Supabase-backed atomic rate limiting.
 - [ ] Apply and verify the rate-limit SQL migration.
 - [ ] Add automated API and database tests.
-- [ ] Move report, indicator, correlation, and evidence writes into one transaction.
+- [x] Move report, indicator, correlation, and evidence writes into one transaction.
+- [ ] Verify transaction rollback and advisory-lock behavior against the live database.
 - [ ] Add bounded request-body handling and structured operational errors.
 - [ ] Add rate-limit record retention.
 
