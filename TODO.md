@@ -73,9 +73,10 @@ This is the active engineering checklist. A task is not marked complete merely b
 - [x] Configure GitHub Actions to run typecheck, lint, tests, and production build.
 - [x] Get a green CI run for the application baseline (GitHub Actions run #73).
 - [x] Get a green CI run for analyst moderation and bounded report parsing (GitHub Actions run #105).
+- [x] Verify the final lockfile-backed `npm ci` workflow, including typecheck, lint, tests, audit, and production build (run #367).
 - [x] Verify private analyst report detail, no-store responses, and the blocking dependency audit gate in CI (run #178).
-- [x] Generate and commit `package-lock.json` from the CI dependency resolution step.
-- [x] Switch CI to `npm ci` with npm dependency caching; CI verification run #367 is pending.
+- [x] Generate and commit `package-lock.json` from the CI dependency resolution step (commit `152801b`).
+- [x] Switch CI to `npm ci` with npm dependency caching; GitHub Actions run #367 passed the full pipeline.
 - [x] Make CI fail if npm audit reports any dependency vulnerabilities.
 - [x] Confirm the Next.js 15.5.31 and PostCSS 8.5.35 patch removes all npm audit findings (CI run #141: zero vulnerabilities).
 - [ ] Run local typecheck, lint, tests, and production build.
