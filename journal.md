@@ -55,6 +55,8 @@ GitHub Actions run #105 passed dependency installation, TypeScript typecheck, ES
 
 Hardened domain and phone normalization, prevented email addresses from becoming social handles, and made deduplication type-aware. Optional AI extraction now has an 8-second timeout, a bounded provider response, source-text checks for proposed indicators, and an allowlist for categories. Added a first Node test suite for URL/domain, phone, handle, deduplication, and cautious classification behavior. The test suite is now part of CI; its first run is pending.
 
+The intelligence suite now also tests source-evidence validation for AI-proposed domains and handles, including rejection of an email domain misread as a social handle.
+
 ## Current status
 
 - [x] Initial product and application foundation.
