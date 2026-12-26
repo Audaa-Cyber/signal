@@ -28,6 +28,29 @@ function normalize(type: Indicator["type"], value: string) {
   return clean;
 }
 
+async function readBoundedResponse(response: Response, maxBytes: number): Promise<string | null> {
+  const reader = response.body?.getReader();
+  if (!reader) return null;
+  const decoder = new TextDecoder();
+  let text = "";
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+    return text + decoder.decode();
+  } catch {
+    return null;
+  }
+}
+
 export function hasSourceEvidence(type: Indicator["type"], value: string, source: string) {
   const normalized = normalize(type, value);
   const token = normalized.replace(/[^a-z0-9]/g, "");
@@ -87,8 +110,8 @@ export async function extractIntelligence(text: string): Promise<ExtractedIntell
       })
     });
     if (!response.ok) return deterministic;
-    const responseText = await response.text();
-    if (responseText.length > 32_000) return deterministic;
+    const responseText = await readBoundedResponse(response, 32_000);
+    if (!responseText) return deterministic;
     const payload = JSON.parse(responseText);
     const raw = JSON.parse(payload.choices?.[0]?.message?.content ?? "{}");
     const allowed = new Set(["domain", "handle", "phone", "payment", "brand"]);
