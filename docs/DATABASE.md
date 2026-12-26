@@ -20,6 +20,12 @@
 - The rate-limit RPC runs as SECURITY INVOKER, uses an empty search path, and is executable only by the Supabase service_role.
 - The rate-limit table revokes table privileges from anon and authenticated and grants the required table privileges to service_role.
 
+## Transactional ingestion
+
+The ingest_report function creates the report, stores extracted indicators, finds the strongest exact-indicator match, creates or reuses a possible campaign, writes report links and evidence, and updates report status in one PostgreSQL transaction. Any raised error rolls back all of those writes.
+
+The function uses SECURITY INVOKER with an empty search path and is executable only by service_role. Application tables explicitly revoke access from anon and authenticated and grant the required CRUD privileges to service_role. Transaction-level advisory locks are acquired in stable indicator order to reduce duplicate campaign creation for concurrent reports that share exact indicators.
+
 ## Rate-limit design
 
 The report API computes an HMAC-SHA256 digest of the client IP using the server-side Supabase service-role key. Only the 64-character hexadecimal digest is sent to the database.
@@ -34,7 +40,7 @@ Run the complete supabase/schema.sql file in the Supabase SQL editor for a new p
 
 ## Known database limitations
 
-- Report, indicator, campaign, relationship, and evidence writes are not yet one transaction.
+- Transactional ingestion and advisory-lock behavior have not yet been tested against the live Signal database.
 - Expired rate-limit rows currently need a retention/cleanup mechanism.
 - There is no append-only moderation audit table yet.
 - There is no formal report retention/deletion workflow yet.
