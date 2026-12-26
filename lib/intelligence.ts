@@ -64,6 +64,7 @@ export async function extractIntelligence(text: string): Promise<ExtractedIntell
     const response = await fetch(baseUrl + "/chat/completions", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      signal: AbortSignal.timeout(8_000),
       body: JSON.stringify({
         model: process.env.AI_MODEL ?? "gpt-4o-mini",
         temperature: 0.1,
@@ -75,25 +76,30 @@ export async function extractIntelligence(text: string): Promise<ExtractedIntell
       })
     });
     if (!response.ok) return deterministic;
-    const payload = await response.json();
+    const responseText = await response.text();
+    if (responseText.length > 32_000) return deterministic;
+    const payload = JSON.parse(responseText);
     const raw = JSON.parse(payload.choices?.[0]?.message?.content ?? "{}");
     const allowed = new Set(["domain", "handle", "phone", "payment", "brand"]);
+    const allowedCategories = new Set(["Recruitment scam", "Investment fraud", "Phishing", "Impersonation", "Payment fraud", "Suspicious activity"]);
+    const normalizedSource = text.toLowerCase().replace(/[^a-z0-9]/g, "");
     const indicators: Indicator[] = Array.isArray(raw.indicators) ? raw.indicators.flatMap((item: {type?:string;value?:string}) => {
       if (!item || !allowed.has(item.type ?? "") || typeof item.value !== "string") return [];
       const type = item.type as Indicator["type"];
       const value = item.value.trim().slice(0, 300);
       const normalized_value = normalize(type, value);
-      return normalized_value.length > 2 ? [{ type, value, normalized_value }] : [];
+      const evidenceToken = normalized_value.replace(/[^a-z0-9]/g, "");
+      if (normalized_value.length <= 2 || !evidenceToken || !normalizedSource.includes(evidenceToken)) return [];
+      return [{ type, value, normalized_value }];
     }).filter((item: Indicator, index: number, all: Indicator[]) => all.findIndex((other) => other.type === item.type && other.normalized_value === item.normalized_value) === index).slice(0, 40) : [];
     const mergedIndicators = [...indicators, ...deterministic.indicators].filter((item, index, all) =>
       all.findIndex((other) => other.type === item.type && other.normalized_value === item.normalized_value) === index
     ).slice(0, 40);
-    const aiTactics = Array.isArray(raw.tactics) ? raw.tactics.filter((item: unknown): item is string => typeof item === "string").slice(0, 10) : [];
     return {
-      category: typeof raw.category === "string" ? raw.category.slice(0, 80) : deterministic.category,
+      category: allowedCategories.has(raw.category) ? raw.category : deterministic.category,
       indicators: mergedIndicators,
-      tactics: [...new Set([...aiTactics, ...deterministic.tactics])].slice(0, 10),
-      summary: typeof raw.summary === "string" ? raw.summary.slice(0, 500) : "AI extraction completed. Findings are unverified."
+      tactics: deterministic.tactics,
+      summary: deterministic.summary
     };
   } catch {
     return deterministic;
