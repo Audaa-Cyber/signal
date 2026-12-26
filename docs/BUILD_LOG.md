@@ -203,3 +203,10 @@ Verification: GitHub Actions run #273 passed the trusted-proxy implementation an
 - GitHub Actions run #367 completed successfully using `npm ci` and the committed `package-lock.json`.
 - Dependency caching, blocking npm audit, TypeScript, ESLint, regression tests, and production build all passed.
 - Local checks remain unrun because the registered desktop is offline; CI is the verified build environment for this batch.
+
+
+## 2026-12-27: Public rejected-indicator safeguard
+
+- Public campaign detail now hides the value of indicators marked rejected and shows a generic rejected-indicator label.
+- Rejected indicators are excluded from public shared-indicator summaries. Analyst-only evidence and audit history retain the value for review.
+- GitHub Actions run #379 was queued for the display change.
