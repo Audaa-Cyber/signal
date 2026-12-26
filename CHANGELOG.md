@@ -4,6 +4,10 @@ Notable project changes are recorded here. This is a human-readable summary; Git
 
 ## Unreleased
 
+- Hardened deterministic indicator normalization and prevented email addresses from being misclassified as social handles.
+- Added source-evidence validation, response bounds, and an 8-second timeout for optional AI extraction.
+- Added an initial intelligence regression test suite and included it in CI.
+
 - Added a 16 KB streaming request-body limit before report JSON parsing.
 
 - Separated the rate-limit HMAC secret from the Supabase service-role key.
