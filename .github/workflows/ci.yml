@@ -1,5 +1,8 @@
 name: Signal checks
 
+permissions:
+  contents: write
+
 on:
   push:
     branches: [main]
@@ -22,6 +25,19 @@ jobs:
           path: package-lock.json
           if-no-files-found: error
           retention-days: 7
+      - name: Commit generated lockfile if missing
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          if git ls-files --error-unmatch package-lock.json >/dev/null 2>&1; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git rebase origin/main
+          git add package-lock.json
+          git commit -m "chore: commit npm lockfile"
+          git push origin HEAD:main
       - name: Summarize dependency audit
         run: |
           npm audit --json > audit.json || true
