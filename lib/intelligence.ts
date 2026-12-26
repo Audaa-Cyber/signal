@@ -58,6 +58,18 @@ async function readBoundedResponse(response: Response, maxBytes: number): Promis
 
 export function hasSourceEvidence(type: Indicator["type"], value: string, source: string) {
   const normalized = normalize(type, value);
+  if (normalized.length <= 2) return false;
+  if (type === "handle") {
+    const handles: string[] = source.toLowerCase().match(/(?<![a-z0-9._%+-])@[a-z0-9_]{3,}/g) ?? [];
+    return handles.includes(normalized);
+  }
+  if (type === "domain" || type === "phone") {
+    return extractIndicators(source).indicators.some(
+      (indicator) => indicator.type === type && indicator.normalized_value === normalized
+    );
+  }
+  const escaped = normalized.replace(/[.*+?^${}()|[\]\\]/g, "\\export function hasSourceEvidence(type: Indicator["type"], value: string, source: string) {
+  const normalized = normalize(type, value);
   const token = normalized.replace(/[^a-z0-9]/g, "");
   if (normalized.length <= 2 || !token) return false;
   if (type === "handle") {
@@ -65,6 +77,8 @@ export function hasSourceEvidence(type: Indicator["type"], value: string, source
     return handles.includes(normalized);
   }
   return source.toLowerCase().replace(/[^a-z0-9]/g, "").includes(token);
+}");
+  return new RegExp("(?<![a-z0-9])" + escaped + "(?![a-z0-9])", "i").test(source);
 }
 
 export function extractIndicators(text: string): ExtractedIntelligence {
