@@ -29,6 +29,14 @@ This file records implementation milestones. Git commit history remains the cano
 - Added TODO, PRD, database, security, testing, roadmap, decisions, changelog, and journal documentation.
 - Updated README, architecture, and threat-model documentation.
 
+## 2026-12-27: Transactional report ingestion
+
+- Added the SECURITY INVOKER ingest_report database function.
+- Moved report creation, indicator inserts, exact-match campaign selection, campaign membership, evidence inserts, and report status update into one transaction.
+- Added transaction-level advisory locks for reports sharing exact indicators.
+- Updated the API to call the transactional function and added bounds for URL, submitted type, and extracted indicators.
+- Updated the TODO, roadmap, architecture, database, security, testing, README, and decision records.
+
 ## Verification notes
 
 The repository changes above were committed through GitHub. No local build, lint, typecheck, live Supabase migration, or end-to-end test has been run as part of this work. Implementation is not equivalent to verified behavior.
