@@ -4,6 +4,11 @@ Notable project changes are recorded here. This is a human-readable summary; Git
 
 ## Unreleased
 
+- Added Supabase Auth magic-link sign-in for analysts and explicit analyst/admin role checks.
+- Added campaign review, confirm, and dismiss actions with atomic append-only audit events.
+- Added analyst-only audit history in campaign investigations.
+- Added analyst workflow documentation and updated product, security, database, and testing requirements.
+
 - Added one transactional database function for report, indicator, campaign, and evidence writes.
 - Added advisory locks to reduce duplicate campaign creation from concurrent reports sharing exact indicators.
 - Updated report API validation and project documentation for transactional ingestion.
