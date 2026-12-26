@@ -14,7 +14,9 @@ This is the active engineering checklist. A task is not marked complete merely b
 - [ ] Verify the first five submissions are accepted and the next submission within 60 seconds is rejected.
 - [ ] Verify rate-limit state is shared across separate server instances.
 - [ ] Add automated tests for malformed requests, rate limiting, and database failures.
-- [ ] Replace the remaining multi-request report/correlation writes with one database transaction/RPC.
+- [x] Replace the multi-request report/correlation writes with one database transaction/RPC.
+- [x] Serialize exact-indicator matching with transaction-level advisory locks to reduce concurrent duplicate campaigns.
+- [ ] Verify transaction rollback and concurrent campaign behavior against Supabase.
 - [ ] Add cleanup/retention for expired rate-limit rows.
 
 ## Intelligence quality
