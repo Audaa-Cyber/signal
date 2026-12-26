@@ -34,5 +34,5 @@ The current ingestion gate uses a short-lived network-level rate limit:
 - Verify the deployment provider overwrites the configured single-IP header.
 - Schedule and verify rate-limit cleanup.
 - Add edge-level quotas and bot detection appropriate to the selected hosting provider.
-- Decide a report retention/deletion policy with the product owner and applicable legal requirements before enabling automated deletion.
+- Approve the proposed schedule in [RETENTION_POLICY_DRAFT.md](RETENTION_POLICY_DRAFT.md) with the product owner and applicable legal requirements before enabling automated deletion.
 - Add a privacy-reviewed feedback mechanism only after abuse controls are sufficient to prevent vote manipulation.
