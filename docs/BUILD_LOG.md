@@ -92,6 +92,8 @@ This file records implementation milestones. Git commit history remains the cano
 
 - Updated CI so any non-zero npm audit vulnerability count fails the workflow instead of being informational only.
 
+- GitHub Actions run #178 passed dependency installation, blocking npm audit, typecheck, lint, test suite, and production build after private analyst report views and no-store response controls were added.
+
 ## Verification notes
 
 - GitHub Actions run #73 passed typecheck, lint, and production build for the initial live-read/transactional ingestion baseline.
