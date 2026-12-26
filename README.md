@@ -4,34 +4,41 @@ Signal is an AI-assisted community cyber threat intelligence platform. It turns 
 
 > See the pattern. Stop the spread.
 
-## Project status
-Initial project scaffold is being established. The first milestone is a working dashboard and threat-reporting flow, followed by structured extraction, evidence-based correlation, and STRIDE-informed platform security.
-
 ## Stack
 - Next.js App Router + TypeScript
 - Tailwind CSS
-- shadcn/ui conventions
-- Supabase (planned backend)
-- AI-assisted indicator extraction (provider configurable)
-- Deterministic evidence scoring for report correlation
+- Supabase PostgreSQL
+- Deterministic indicator extraction starter
+- Evidence-first campaign correlation (in progress)
 
-## Local development
+## Run locally
 ```bash
 npm install
 cp .env.example .env.local
 npm run dev
 ```
 
-Set `REACTBITS_LICENSE_KEY` in `.env.local` before installing the licensed Circuit Flash component:
+Set `REACTBITS_LICENSE_KEY` in `.env.local`, then install the licensed Circuit Flash component:
 ```bash
 npx shadcn@latest add @reactbits-starter/circuit-flash-tw
 ```
+The current visual in `components/circuit-flash.tsx` is a temporary local stand-in, not the licensed React Bits source. The registry configuration is already in `components.json`. Do not commit `.env.local` or your key.
 
-Do not commit `.env.local` or your license key.
+## Supabase setup
+1. Create a Supabase project.
+2. Run `supabase/schema.sql` in the SQL editor.
+3. Set `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`.
+4. Never expose the service role key in a `NEXT_PUBLIC_*` variable.
 
-## Safety and trust
-- Campaign links are hypotheses backed by explicit evidence, not claims about an identified actor.
-- Similar wording alone must not automatically merge reports.
-- Raw report content is not intended for public display.
-- Submitted URLs must never be fetched directly by the application server.
-- Demo incidents must be clearly marked as simulated.
+## Current implementation status
+- Dashboard, report form, campaign list and intelligence feed are UI prototypes with clearly labelled simulated seed data.
+- `POST /api/reports` validates submissions, applies a basic in-memory rate limit, extracts simple indicators and saves reports to Supabase.
+- Indicator extraction is deterministic and preliminary. It is not yet an AI model and campaign correlation is not yet wired into the submission pipeline.
+- The in-memory rate limit is a development guard, not production-grade distributed rate limiting.
+
+## Trust and safety
+- Campaign links must be presented as hypotheses supported by explicit evidence.
+- Similar wording alone must never automatically merge reports.
+- Raw report content must remain private by default.
+- Never fetch arbitrary submitted URLs from the application server.
+- Clearly label fictional demo data as simulated.
