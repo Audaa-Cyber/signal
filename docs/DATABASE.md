@@ -31,11 +31,11 @@ The function uses SECURITY INVOKER with an empty search path and is executable o
 
 ## Rate-limit design
 
-The report API computes an HMAC-SHA256 digest of the client IP using the server-side Supabase service-role key. Only the 64-character hexadecimal digest is sent to the database.
+The report API computes an HMAC-SHA256 digest of the client IP using a dedicated server-side `RATE_LIMIT_HMAC_SECRET`. Only the 64-character hexadecimal digest is sent to the database. Keep this secret separate from the Supabase service-role key. Generate a strong value with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` and configure it in local and deployment environments.
 
 The consume_report_rate_limit function uses one atomic upsert per digest and a fixed time window. The default API policy is five submissions per 60 seconds. Concurrent requests share the same database counter, including requests handled by different server instances.
 
-Rotating the service-role key changes the HMAC namespace and effectively resets existing per-IP buckets. The key must remain secret and server-only.
+Rotating `RATE_LIMIT_HMAC_SECRET` changes the HMAC namespace and effectively resets existing per-IP buckets. The secret must remain server-only and should be rotated deliberately.
 
 ## Applying schema changes
 
