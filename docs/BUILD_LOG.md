@@ -178,3 +178,12 @@ Verification: GitHub Actions run #273 passed the trusted-proxy implementation an
 - The response exposes only a boolean candidate flag, not the earlier report ID.
 - GitHub Actions run #318 passed typecheck, lint, tests, dependency audit, and production build for the SQL wrapper, API integration, and report UI.
 - Expanded public-summary redaction tests for API-key assignments and URL token query parameters; this last test-only change is awaiting CI.
+
+
+## 2026-12-27: Indicator verification workflow
+
+- Added `verification_status`, `verified_by`, and `verified_at` to the indicator model in the follow-on SQL patch. New indicators default to `extracted`.
+- Added transactional `review_indicator` RPC with analyst-role checks, row locking, and append-only indicator audit events.
+- Added analyst-only `POST /api/indicators/:id/review` with bounded JSON input.
+- Added confirm/reject controls to the private report evidence viewer and included indicator audit events in the report's private timeline.
+- Live database authorization, state transitions, and rollback tests remain pending.
