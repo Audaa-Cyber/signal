@@ -15,6 +15,7 @@ This is the active engineering checklist. A task is not marked complete merely b
 - [ ] Verify the first five submissions are accepted and the next submission within 60 seconds is rejected.
 - [ ] Verify rate-limit state is shared across separate server instances.
 - [x] Add unit tests for malformed report payloads, URL schemes, size bounds, and accepted payloads.
+- [x] Centralize bounded streaming JSON parsing and apply limits to public report submissions and analyst moderation endpoints.
 - [ ] Add live API/database tests for rate limiting, missing configuration, RPC failures, and database rollback.
 - [x] Replace the multi-request report/correlation writes with one database transaction/RPC.
 - [x] Serialize exact-indicator matching with transaction-level advisory locks to reduce concurrent duplicate campaigns.
