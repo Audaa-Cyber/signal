@@ -101,7 +101,7 @@ These are live database integration cases and remain unverified until the dedica
 
 - Email addresses are replaced with a redaction marker.
 - Phone-like values are replaced with a redaction marker.
-- Credential assignments and sensitive URL query values are redacted.
+- Credential assignments (including API-key assignments) and sensitive URL query values (including tokens) are redacted.
 - Validate false positives and international formatting against a labelled privacy corpus before public launch.
 
 ## Privacy and authorization cases
