@@ -10,6 +10,7 @@ This is the active engineering checklist. A task is not marked complete merely b
 - [x] HMAC-hash the client IP before sending the key to Supabase; do not persist raw IP addresses.
 - [x] Restrict the rate-limit RPC to the Supabase service role.
 - [ ] Apply the updated supabase/schema.sql to the connected Supabase project.
+- [ ] Verify missing/malformed Supabase configuration returns a controlled 503 without bypassing throttling.
 - [ ] Verify the first five submissions are accepted and the next submission within 60 seconds is rejected.
 - [ ] Verify rate-limit state is shared across separate server instances.
 - [ ] Add automated tests for malformed requests, rate limiting, and database failures.
