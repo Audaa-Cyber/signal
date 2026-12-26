@@ -37,6 +37,12 @@ This file records implementation milestones. Git commit history remains the cano
 - Updated the API to call the transactional function and added bounds for URL, submitted type, and extracted indicators.
 - Updated the TODO, roadmap, architecture, database, security, testing, README, and decision records.
 
+## 2026-12-27: CI workflow repair
+
+- The first GitHub Actions run stopped in setup-node because npm caching requires a committed lockfile, which the repository does not yet contain.
+- Removed the cache setting so npm install can run without a lockfile.
+- A follow-up GitHub Actions run was queued; its typecheck, lint, and build results are still pending.
+
 ## Verification notes
 
 The repository changes above were committed through GitHub. No local build, lint, typecheck, live Supabase migration, or end-to-end test has been run as part of this work. Implementation is not equivalent to verified behavior.
