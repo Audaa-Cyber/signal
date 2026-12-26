@@ -4,6 +4,8 @@ Notable project changes are recorded here. This is a human-readable summary; Git
 
 ## Unreleased
 
+- Made the CI dependency audit a blocking check when vulnerabilities are reported.
+
 - Disabled caching for private analyst report and audit-history responses.
 
 - Added analyst-only source report details with raw submission access and masked-by-default sensitive indicators.
