@@ -4,6 +4,16 @@ Notable project changes are recorded here. This is a human-readable summary; Git
 
 ## Unreleased
 
+- Added strict trusted-proxy client IP resolution. Production report ingestion now fails closed unless a configured proxy-controlled header supplies one valid IP; comma-separated forwarding chains are rejected.
+- Added structured, allowlisted operational logs for report ingestion and analyst moderation without raw report text, URLs, IPs, indicator values, tokens, or user IDs.
+- Extracted report payload validation into a reusable helper and added regression tests for malformed payloads, content/URL bounds, and accepted submissions.
+- Added a labelled intelligence evaluation fixture covering domain, handle, international phone, payment-ID, and brand evidence cases.
+- Tightened domain parsing to reject malformed host labels and partial suffix false positives.
+- Added shared application loading/error states and empty states for the dashboard, campaign list, and intelligence feed; report submission already has loading, success, and error states.
+- Kept campaign audit notes out of public server-rendered data and merged evidence provenance with analyst status events only inside the analyst-authorized timeline.
+
+
+
 - Added analyst-only report review, request-evidence, and dismissal actions backed by an atomic report-status/audit-event transaction.
 - Added private report moderation history and an analyst-facing report audit timeline.
 - Added a combined campaign investigation timeline for evidence provenance and analyst decisions.
