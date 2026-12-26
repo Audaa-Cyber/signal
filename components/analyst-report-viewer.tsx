@@ -84,7 +84,8 @@ export function AnalystReportViewer({ reportId }: { reportId: string }) {
   return <section className="space-y-5">
     {authLoading ? <div className="panel p-6 text-sm text-slate-500">Checking analyst session...</div>
       : !session ? <div className="panel p-6"><div className="mb-3 flex items-center gap-2 text-slate-200"><ShieldCheck size={16}/><h2 className="text-sm font-semibold">Restricted report evidence</h2></div><p className="text-xs leading-5 text-slate-500">The original submission and its indicators are visible only to approved analysts.</p><Link href="/analyst/login" className="mt-4 inline-flex rounded-lg border border-slate-200/15 px-3 py-2 text-xs text-slate-200 hover:bg-white/[.05]">Analyst sign in</Link></div>
-      : loading || authorized === null ? <div className="panel p-6 text-sm text-slate-500">Verifying permissions and loading report...</div>
+      : loading || (authorized === null && !error) ? <div className="panel p-6 text-sm text-slate-500">Verifying permissions and loading report...</div>
+      : error && authorized === null ? <div className="panel p-6 text-sm text-rose-200">{error}</div>
       : !authorized ? <div className="panel p-6 text-sm text-amber-100/80">This account is signed in but has not been approved for analyst access.</div>
       : report ? <>
         <div className="panel p-5">
