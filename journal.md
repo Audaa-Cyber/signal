@@ -59,7 +59,7 @@ The intelligence suite now also tests source-evidence validation for AI-proposed
 
 ### Dependency security review
 
-Added a dependency audit summary to CI. The first audit identified one moderate Next.js advisory and one high-severity transitive PostCSS advisory. Updated the app to Next.js 15.5.31 and overrode PostCSS to 8.5.35, staying on Next.js 15. The next CI run must confirm the audit is clean and the build remains green.
+Added a dependency audit summary to CI. The first audit identified one moderate Next.js advisory and one high-severity transitive PostCSS advisory. Updated the app to Next.js 15.5.31 and overrode PostCSS to 8.5.35, staying on Next.js 15. GitHub Actions run #141 confirmed zero npm audit vulnerabilities and passed typecheck, lint, tests, and production build.
 
 ## Current status
 
