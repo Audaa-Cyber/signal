@@ -122,3 +122,12 @@ The repository changes above were committed through GitHub. No local build, lint
 - Updated TODO, roadmap, README, security, database, testing, analyst workflow, journal, and changelog documentation.
 
 Verification: GitHub Actions has not yet run against this batch at the time of this log update. The SQL patch has not been applied to a live database. No local checks or browser tests were run.
+
+
+## 2026-12-27: Trusted proxy boundary hardening
+
+- Removed implicit trust in the first value of `x-forwarded-for` and fallback to a shared `unknown` IP bucket.
+- Added a strict client-IP resolver that accepts only one valid IP from an explicitly configured proxy-controlled header.
+- Production report ingestion now returns a controlled 503 when the header is missing, malformed, or contains a forwarding chain. Local development may use loopback when the header is absent.
+- Added regression tests for missing, malformed, valid, and comma-separated header values.
+- The deployment provider is not yet selected/verified, so `TRUSTED_CLIENT_IP_HEADER` must remain unset until proxy behavior is confirmed.
