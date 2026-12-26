@@ -67,6 +67,17 @@ Run `npm test`. The current suite covers URL/domain normalization, phone normali
 - A forced audit insert failure rolls back the report status change.
 - Report audit history is visible only to approved analysts and returned with private/no-store caching.
 
+## Indicator verification cases
+
+- New extracted indicators default to `extracted`.
+- Anonymous and non-analyst requests receive 401/403.
+- Approved analysts can confirm or reject an indicator.
+- Every status change writes an append-only audit event in the same transaction.
+- Failed audit insertion rolls back the indicator status update.
+- Indicator audit notes appear only in the private analyst report timeline.
+
+These are live database integration cases and remain unverified until the dedicated Signal Supabase project is configured.
+
 ## Exact duplicate report cases
 
 - Repeating the same normalized report text, submitted type, and URL returns `duplicateCandidate: true` and still creates a separate report.
