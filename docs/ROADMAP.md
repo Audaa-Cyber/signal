@@ -14,8 +14,8 @@ This roadmap is ordered by dependency and risk, not by visual feature appeal.
 
 ## Phase 2: trustworthy intelligence
 
-- [ ] Build a labelled evaluation dataset.
-- [ ] Improve indicator extraction and normalization.
+- [x] Add an initial labelled evaluation dataset for domains, handles, international phones, payment identifiers, and brands; expand it before calibration.
+- [ ] Continue improving indicator extraction and normalization; malformed domain-label filtering and payload validation are now covered by regression tests.
 - [ ] Add deduplication and conflict handling.
 - [ ] Evaluate match weights and threshold using labelled cases.
 - [ ] Keep heuristic scores separate from calibrated confidence.
@@ -40,7 +40,7 @@ This roadmap is ordered by dependency and risk, not by visual feature appeal.
 
 ## Phase 5: production readiness
 
-- [ ] Automated CI and test coverage.
+- [x] Add CI for typecheck, lint, intelligence/payload/redaction regression tests, dependency audit, and production build. Live database integration tests remain pending.
 - [ ] Dependency and secret scanning.
 - [ ] Structured monitoring and alerting.
 - [ ] Load and abuse testing.
