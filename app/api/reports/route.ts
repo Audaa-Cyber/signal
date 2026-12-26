@@ -4,6 +4,8 @@ import { getSupabaseAdmin } from "@/lib/supabase";
 
 export const runtime = "nodejs";
 const recentRequests = new Map<string, number[]>();
+const weights: Record<string, number> = { domain: 40, handle: 35, phone: 35, payment: 40, brand: 20 };
+const MATCH_THRESHOLD = 35;
 
 function rateLimited(ip: string) {
   const now = Date.now();
@@ -35,20 +37,86 @@ export async function POST(request: NextRequest) {
     }).select("id, created_at").single();
     if (reportError) throw reportError;
 
+    let savedIndicators: Array<{id:string;type:string;value:string;normalized_value:string}> = [];
     if (extracted.indicators.length) {
       const rows = extracted.indicators.map((indicator) => ({ ...indicator, report_id: report.id }));
-      const { error: indicatorError } = await supabase.from("indicators").insert(rows);
-      if (indicatorError) throw indicatorError;
+      const { data, error } = await supabase.from("indicators").insert(rows).select("id,type,value,normalized_value");
+      if (error) throw error;
+      savedIndicators = data ?? [];
+    }
+
+    let campaign: { id: string; name: string; matchScore: number; shared: string[] } | null = null;
+    const normalizedValues = [...new Set(savedIndicators.map((item) => item.normalized_value))];
+    if (normalizedValues.length) {
+      const { data: priorIndicators, error: priorError } = await supabase
+        .from("indicators")
+        .select("id,report_id,type,value,normalized_value")
+        .neq("report_id", report.id)
+        .in("normalized_value", normalizedValues)
+        .limit(500);
+      if (priorError) throw priorError;
+
+      const grouped = new Map<string, typeof priorIndicators>();
+      for (const prior of priorIndicators ?? []) {
+        const list = grouped.get(prior.report_id) ?? [];
+        list.push(prior);
+        grouped.set(prior.report_id, list);
+      }
+      const candidates = [...grouped.entries()].map(([reportId, prior]) => {
+        const shared = savedIndicators.filter((incoming) => prior.some((item) => item.type === incoming.type && item.normalized_value === incoming.normalized_value));
+        const uniqueTypes = new Set(shared.map((item) => item.type + ":" + item.normalized_value));
+        const score = Math.min(100, [...uniqueTypes].reduce((sum, key) => {
+          const type = key.split(":")[0];
+          return sum + (weights[type] ?? 0);
+        }, 0));
+        return { reportId, prior, shared, score };
+      }).filter((item) => item.score >= MATCH_THRESHOLD).sort((a,b) => b.score-a.score);
+
+      if (candidates.length) {
+        const matchedReportIds = candidates.map((item) => item.reportId);
+        const { data: existingLinks, error: linkError } = await supabase.from("campaign_reports").select("campaign_id").in("report_id", matchedReportIds).limit(1);
+        if (linkError) throw linkError;
+        let campaignId = existingLinks?.[0]?.campaign_id as string | undefined;
+        let campaignName = `${extracted.category} pattern`;
+        if (!campaignId) {
+          const { data: created, error: campaignError } = await supabase.from("campaigns").insert({
+            name: campaignName, category: extracted.category, confidence_label: "Possible connection",
+            status: "unverified", summary: "Automatically grouped from exact shared indicators. Requires human review.", is_simulated: false
+          }).select("id,name").single();
+          if (campaignError) throw campaignError;
+          campaignId = created.id;
+          campaignName = created.name;
+        } else {
+          const { data: existingCampaign } = await supabase.from("campaigns").select("id,name").eq("id", campaignId).single();
+          if (existingCampaign) campaignName = existingCampaign.name;
+          await supabase.from("campaigns").update({ updated_at: new Date().toISOString() }).eq("id", campaignId);
+        }
+
+        const links = [{ campaign_id: campaignId, report_id: report.id, match_score: candidates[0].score }, ...candidates.map((item) => ({ campaign_id: campaignId, report_id: item.reportId, match_score: item.score }))];
+        const { error: addLinksError } = await supabase.from("campaign_reports").upsert(links, { onConflict: "campaign_id,report_id", ignoreDuplicates: true });
+        if (addLinksError) throw addLinksError;
+
+        const evidenceRows = candidates.flatMap((candidate) => candidate.shared.map((shared) => {
+          const prior = candidate.prior.find((item) => item.type === shared.type && item.normalized_value === shared.normalized_value);
+          const current = savedIndicators.find((item) => item.type === shared.type && item.normalized_value === shared.normalized_value);
+          return {
+            campaign_id: campaignId, report_id: report.id, indicator_id: current?.id ?? null,
+            evidence_type: shared.type, explanation: `Exact ${shared.type} match: ${shared.value}`
+          };
+        }));
+        if (evidenceRows.length) {
+          const { error: evidenceError } = await supabase.from("report_evidence").insert(evidenceRows);
+          if (evidenceError) throw evidenceError;
+        }
+        await supabase.from("reports").update({ status: "correlated" }).eq("id", report.id);
+        campaign = { id: campaignId, name: campaignName, matchScore: candidates[0].score, shared: candidates[0].shared.map((item) => item.type + ": " + item.value) };
+      }
     }
 
     return NextResponse.json({
-      reportId: report.id,
-      createdAt: report.created_at,
-      category: extracted.category,
-      indicators: extracted.indicators,
-      tactics: extracted.tactics,
-      summary: extracted.summary,
-      correlation: { status: "pending", note: "Campaign correlation will run after the indicator index is connected." }
+      reportId: report.id, createdAt: report.created_at, category: extracted.category,
+      indicators: extracted.indicators, tactics: extracted.tactics, summary: extracted.summary,
+      correlation: campaign ? { status: "possible_match", ...campaign } : { status: "no_exact_match", note: "No existing report shared a strong exact indicator. Similar wording alone is not enough to create a campaign." }
     }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to save report.";
