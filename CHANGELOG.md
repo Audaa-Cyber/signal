@@ -4,6 +4,9 @@ Notable project changes are recorded here. This is a human-readable summary; Git
 
 ## Unreleased
 
+- Added analyst-only source report details with raw submission access and masked-by-default sensitive indicators.
+- Linked live campaign reports to the private evidence viewer while leaving simulated report cards non-interactive.
+
 - Patched Next.js to 15.5.31 and overrode the transitive PostCSS dependency to 8.5.35; GitHub Actions run #141 reported zero npm audit vulnerabilities.
 
 - Added regression coverage ensuring AI-proposed domains and handles are present in source evidence.
