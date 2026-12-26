@@ -1,0 +1,24 @@
+# Changelog
+
+Notable project changes are recorded here. This is a human-readable summary; Git commit history contains the exact diffs.
+
+## Unreleased
+
+- Added Supabase-backed atomic rate limiting for report submissions.
+- Added HMAC hashing of client IPs before rate-limit persistence.
+- Added rate-limit schema and service-role-only RPC permissions.
+- Added TODO, PRD, database, security, testing, roadmap, decisions, build log, and project journal documentation.
+- Pending: apply and verify the database migration; add automated tests; make report/correlation writes transactional.
+
+## 2026-12-27
+
+- Added live Supabase read models for dashboard metrics, feed, campaign list, and campaign detail.
+- Replaced fabricated campaign relationship visualization with stored evidence relationships.
+- Masked phone and payment identifiers in campaign views.
+- Removed placeholder dashboard operational metrics.
+
+## 2026-12-26
+
+- Established the Next.js and Supabase project foundation.
+- Added report ingestion, indicator extraction, and initial exact-match campaign correlation.
+- Added campaign and feed surfaces, initial architecture, and threat-model documentation.
