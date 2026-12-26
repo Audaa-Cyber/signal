@@ -57,8 +57,13 @@ The review RPC updates the campaign and inserts the audit event in one transacti
 
 The campaign investigation page loads audit history only through an endpoint that repeats the analyst token and role checks.
 
+## Source report access
+
+Campaign investigations link to a private report evidence page at `/reports/:id`. The page fetches raw report content, submitted URL, and extracted indicators only after the browser session is validated by the report API and the user has an explicit analyst/admin role. Phone and payment indicators are masked by default with an analyst-controlled reveal toggle. Submitted URLs are displayed as text and are not fetched by Signal. Simulated reports are not linked to the live evidence endpoint.
+
 ## API
 
+- `GET /api/reports/:id`: analyst-only source report and indicator details.
 - `POST /api/campaigns/:id/review`: authenticated campaign review action.
 - `GET /api/campaigns/:id/review`: authenticated audit history.
 
