@@ -65,6 +65,10 @@ Added a dependency audit summary to CI. The first audit identified one moderate 
 
 Added a role-protected report detail endpoint and evidence page. Approved analysts can inspect the original submission, submitted URL, and extracted indicators; phone and payment values are masked by default. Campaign investigations link to live report records, while simulated reports remain non-interactive.
 
+### Latest verification
+
+GitHub Actions run #178 passed dependency installation, the now-blocking npm audit check, TypeScript typecheck, ESLint, the intelligence test suite, and production build after private analyst report views and no-store response controls were added.
+
 ## Current status
 
 - [x] Initial product and application foundation.
