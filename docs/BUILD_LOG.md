@@ -143,7 +143,7 @@ Verification: GitHub Actions has not yet run against this batch at the time of t
 - Added global loading/error boundaries and explicit dashboard, campaign, and feed empty states. Report submission includes loading, success, and error states.
 - Corrected campaign timeline privacy: public server-rendered data contains evidence only; campaign audit history and notes are combined with evidence only inside analyst-authorized client UI.
 
-Verification: GitHub Actions run status is pending for the latest changes. The local development device is offline and no local checks were run. No Signal Supabase project is connected, so migrations and live integration tests remain pending.
+Verification: GitHub Actions run #273 passed the trusted-proxy implementation and tests. Run #292 passed the shared bounded JSON parser, typecheck, lint, tests, and production build. Run #300 is queued for the exact-token-boundary validation follow-up. The local development device is offline and no local checks were run. No Signal Supabase project is connected, so migrations and live integration tests remain pending.
 
 
 ## 2026-12-27: Shared bounded JSON parsing
@@ -152,3 +152,11 @@ Verification: GitHub Actions run status is pending for the latest changes. The l
 - Applied the 16 KB limit to public report submissions and 4 KB limits to analyst campaign/report moderation requests.
 - Added unit tests for malformed JSON, arrays/non-object payloads, oversized bodies, and valid objects.
 - GitHub Actions run #291/#292 were triggered for the parser and tests; results are pending.
+
+
+## 2026-12-27: Exact source-evidence matching
+
+- Tightened AI-provided payment and brand indicator validation to require exact token boundaries instead of substring inclusion.
+- Domain and phone candidates are now checked against the deterministic extractor's normalized observable values; handles still require exact handle matches.
+- Added regression cases proving a payment ID embedded in a longer identifier and a brand embedded in a larger word are rejected.
+- GitHub Actions run #300 was triggered for this final intelligence change; result pending.
