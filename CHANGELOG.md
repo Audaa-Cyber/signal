@@ -4,6 +4,8 @@ Notable project changes are recorded here. This is a human-readable summary; Git
 
 ## Unreleased
 
+- Separated the rate-limit HMAC secret from the Supabase service-role key.
+
 - Added Supabase Auth magic-link sign-in for analysts and explicit analyst/admin role checks.
 - Added campaign review, confirm, and dismiss actions with atomic append-only audit events.
 - Added analyst-only audit history in campaign investigations.
