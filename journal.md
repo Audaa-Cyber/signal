@@ -43,6 +43,10 @@ Replaced the report API's sequence of separate database writes with one SECURITY
 
 Added email magic-link authentication for analysts, explicit analyst/admin role assignment, campaign review/confirm/dismiss actions, and a transactional audit event. The campaign investigation page now exposes analyst controls and analyst-only audit history. Demo campaigns and dismissed campaigns cannot be moderated. The schema must still be applied to the dedicated Signal Supabase project and the flow must pass live authorization and rollback tests.
 
+### Rate-limit key separation
+
+Separated the client-IP HMAC key from the Supabase service-role credential. The report endpoint now requires `RATE_LIMIT_HMAC_SECRET`, and the environment template and security documentation explain how to generate and rotate it.
+
 ## Current status
 
 - [x] Initial product and application foundation.
