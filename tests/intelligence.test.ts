@@ -1,3 +1,4 @@
+import { readBoundedJsonObject } from "../lib/request-json";
 import { getTrustedClientIp } from "../lib/client-ip";
 import { validateReportPayload } from "../lib/report-validation";
 import { readFileSync } from "node:fs";
@@ -145,4 +146,24 @@ test("production throttling requires a configured proxy-controlled single-IP hea
 test("local development uses loopback only when the trusted proxy header is absent", () => {
   assert.equal(getTrustedClientIp(undefined, null, false), "127.0.0.1");
   assert.equal(getTrustedClientIp("x-real-ip", "not-an-ip", false), null);
+});
+
+
+test("bounded JSON parser rejects malformed, non-object, and oversized bodies", async () => {
+  const malformed = await readBoundedJsonObject(new Request("http://localhost", { method: "POST", body: "{" }), 100);
+  const array = await readBoundedJsonObject(new Request("http://localhost", { method: "POST", body: "[]" }), 100);
+  const oversized = await readBoundedJsonObject(new Request("http://localhost", { method: "POST", body: JSON.stringify({ note: "x".repeat(100) }) }), 20);
+  assert.equal(malformed.ok, false);
+  assert.equal(array.ok, false);
+  assert.equal(oversized.ok, false);
+  if (!oversized.ok) assert.equal(oversized.status, 413);
+});
+
+test("bounded JSON parser returns a validated object within the byte limit", async () => {
+  const parsed = await readBoundedJsonObject<{ action: string }>(
+    new Request("http://localhost", { method: "POST", body: JSON.stringify({ action: "review" }) }),
+    100
+  );
+  assert.equal(parsed.ok, true);
+  if (parsed.ok) assert.equal(parsed.value.action, "review");
 });
