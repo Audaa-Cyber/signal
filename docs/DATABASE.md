@@ -35,7 +35,7 @@ The report API computes an HMAC-SHA256 digest of the client IP using a dedicated
 
 The consume_report_rate_limit function uses one atomic upsert per digest and a fixed time window. The default API policy is five submissions per 60 seconds. Concurrent requests share the same database counter, including requests handled by different server instances.
 
-Rotating `RATE_LIMIT_HMAC_SECRET` changes the HMAC namespace and effectively resets existing per-IP buckets. The secret must remain server-only and should be rotated deliberately.
+Rotating `RATE_LIMIT_HMAC_SECRET` changes the HMAC namespace and effectively resets existing per-IP buckets. The secret must remain server-only and should be rotated deliberately. Production ingestion also requires `TRUSTED_CLIENT_IP_HEADER` to name a single-IP request header that the deployment proxy overwrites. The application rejects missing, malformed, or comma-separated values instead of trusting arbitrary `x-forwarded-for` input. Verify the provider's exact behavior before configuring it.
 
 ## Applying schema changes
 
