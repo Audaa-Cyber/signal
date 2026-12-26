@@ -49,6 +49,9 @@ export async function POST(
     if (error) {
       if (error.message.includes("Indicator not found")) return NextResponse.json({ error: "Indicator not found." }, { status: 404 });
       if (error.message.includes("Analyst access")) return NextResponse.json({ error: "Analyst permissions are required." }, { status: 403 });
+      if (error.message.includes("Simulated indicators") || error.message.includes("Dismissed report indicators")) {
+        return NextResponse.json({ error: "Indicators from simulated or dismissed reports cannot be changed." }, { status: 409 });
+      }
       return NextResponse.json({ error: "The indicator review action could not be saved." }, { status: 500 });
     }
 
