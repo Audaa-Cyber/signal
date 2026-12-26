@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 
 type ContourTideProps = {
   className?: string;
-  style?: React.CSSProperties;
+  style?: CSSProperties;
   backgroundColor?: string;
   density?: number;
   speed?: number;
