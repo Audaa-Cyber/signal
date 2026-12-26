@@ -10,6 +10,8 @@
 | campaign_reports | Report membership and heuristic match score | Relationship metadata |
 | report_evidence | Explicit evidence for a report/campaign link | Explanations may contain indicator values |
 | report_rate_limits | Request counts keyed by an HMAC hash | No raw IP address is stored |
+| analyst_profiles | Explicit analyst/admin role assignments | Internal user IDs and roles |
+| audit_events | Append-only campaign moderation history | Analyst IDs and decision notes |
 
 ## Access model
 
@@ -19,6 +21,7 @@
 - No public read/write policies are currently intended.
 - The rate-limit RPC runs as SECURITY INVOKER, uses an empty search path, and is executable only by the Supabase service_role.
 - The rate-limit table revokes table privileges from anon and authenticated and grants the required table privileges to service_role.
+- Analyst role and audit tables are server-only. The audit table grants service_role select/insert but not update/delete/truncate.
 
 ## Transactional ingestion
 
@@ -42,6 +45,6 @@ Run the complete supabase/schema.sql file in the Supabase SQL editor for a new p
 
 - Transactional ingestion and advisory-lock behavior have not yet been tested against the live Signal database.
 - Expired rate-limit rows currently need a retention/cleanup mechanism.
-- There is no append-only moderation audit table yet.
+- Analyst role and append-only campaign audit tables are implemented in schema but not yet applied or integration-tested.
 - There is no formal report retention/deletion workflow yet.
 - Match scores are heuristic and have not been calibrated against a labelled dataset.
