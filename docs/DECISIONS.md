@@ -36,7 +36,7 @@ This is the decision record. New decisions should include context, the chosen ap
 
 ## D-005: Database-backed rate limiting
 
-**Decision:** Use an atomic Supabase RPC keyed by an HMAC-SHA256 digest of the client IP.
+**Decision:** Use an atomic Supabase RPC keyed by an HMAC-SHA256 digest of the client IP. The function runs as SECURITY INVOKER with an empty search path and is executable only by service_role; the internal table is inaccessible to anon and authenticated roles.
 
 **Reason:** An in-memory map does not share state across serverless instances and is not durable.
 
