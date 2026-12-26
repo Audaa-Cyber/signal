@@ -32,7 +32,7 @@ This is the active engineering checklist. A task is not marked complete merely b
 - [ ] Expand normalization tests to payment identifiers, brands, international edge cases, and false positives.
 - [ ] Separate extracted indicators from analyst-confirmed indicators in the data model and UI.
 - [ ] Calibrate match scores against labelled examples; do not present heuristic scores as probabilities.
-- [x] Add exact duplicate-report suppression using normalized content plus submitted type/URL, serialized with a transaction advisory lock; wording similarity is never used.
+- [x] Add exact duplicate-candidate detection using normalized content plus submitted type/URL, serialized with a transaction advisory lock; every submission is still stored independently and wording similarity is never used.
 - [ ] Verify exact duplicate suppression, concurrent duplicate submissions, and near-duplicate non-suppression against the live database.
 
 ## Investigation and moderation
