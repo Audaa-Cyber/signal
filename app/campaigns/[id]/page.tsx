@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Crosshair, Fingerprint, GitBranch, ShieldAlert, Clock3 } from "lucide-react";
+import { ArrowLeft, Fingerprint, GitBranch, ShieldAlert, Clock3 } from "lucide-react";
 import { getCampaignDetail } from "@/lib/server-data";
 import { CampaignReviewControls } from "@/components/campaign-review-controls";
 
