@@ -196,3 +196,10 @@ Verification: GitHub Actions run #273 passed the trusted-proxy implementation an
 - Switched CI from `npm install` to `npm ci` and enabled npm caching through `actions/setup-node`.
 - Updated local setup instructions to use `npm ci`.
 - CI run #357 passed with the artifact-export workflow. CI run #367 is queued to verify the final lockfile-backed `npm ci` workflow.
+
+
+## 2026-12-27: Lockfile-backed CI verified
+
+- GitHub Actions run #367 completed successfully using `npm ci` and the committed `package-lock.json`.
+- Dependency caching, blocking npm audit, TypeScript, ESLint, regression tests, and production build all passed.
+- Local checks remain unrun because the registered desktop is offline; CI is the verified build environment for this batch.
