@@ -13,7 +13,7 @@ GitHub Actions run #73 passed dependency installation, typecheck, lint, and prod
 
 ## Intelligence extraction regression tests
 
-Run `npm test`. The current suite covers URL/domain normalization, phone normalization and short-number rejection, email-versus-handle detection, repeated-domain deduplication, and cautious preliminary classification. Expand coverage for payment identifiers, brands, international phone edge cases, false positives, and AI source-evidence validation.
+Run `npm test`. The current suite covers URL/domain normalization, phone normalization and short-number rejection, email-versus-handle detection, repeated-domain deduplication, and cautious preliminary classification. Expand coverage for payment identifiers, brands, international phone edge cases, and broader false-positive cases. Source-evidence validation now has domain and handle regression tests.
 
 ## Report API cases
 
