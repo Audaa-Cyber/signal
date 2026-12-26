@@ -35,11 +35,12 @@ The registry configuration is already in `components.json`, including the Bearer
 Set `AI_API_KEY`, `AI_BASE_URL` and `AI_MODEL` to use an OpenAI-compatible chat completions endpoint. Without a key, the API falls back to deterministic pattern extraction. AI output is treated as unverified evidence, not a final verdict.
 
 ## Current implementation status
-- Dashboard, report form, campaign list and intelligence feed are implemented. The dashboard lists fictional seed data clearly marked as simulated.
+- Dashboard, report form, campaign list, campaign detail and intelligence feed are implemented. Dashboard, campaign and report views now read sanitized records from Supabase when configured; otherwise they clearly label the fallback seed dataset as simulated.
+- Dashboard metrics use live database counts. Campaign investigation pages show stored report links and evidence types, not a fabricated relationship graph. Phone and payment indicator values are masked in campaign views.
 - `POST /api/reports` validates submissions, applies a basic in-memory rate limit, extracts indicators, saves reports and indicators to Supabase, and correlates exact shared indicators.
 - Matching thresholds are based on shared observable identifiers (domain 40, handle 35, phone 35, payment identifier 40, brand 20). Similar wording alone does not create a campaign.
 - The in-memory rate limit is a development guard, not production-grade distributed rate limiting.
-- Full campaign investigation UI, human review/moderation, durable abuse prevention, and automated test coverage remain to be built.
+- Human review/moderation, durable abuse prevention, transactional campaign correlation, report redaction, and automated test coverage remain to be built.
 
 ## Trust and safety
 - Campaign links are hypotheses supported by explicit evidence.
