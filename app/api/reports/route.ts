@@ -9,13 +9,14 @@ export async function POST(request: NextRequest) {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   const clientIp = forwarded || request.headers.get("x-real-ip")?.trim() || "unknown";
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!serviceKey) return NextResponse.json({ error: "Report submission is temporarily unavailable." }, { status: 503 });
+  const hmacSecret = process.env.RATE_LIMIT_HMAC_SECRET;
+  if (!serviceKey || !hmacSecret) return NextResponse.json({ error: "Report submission is temporarily unavailable." }, { status: 503 });
 
   let supabase: ReturnType<typeof getSupabaseAdmin>;
   let withinLimit: boolean | null = null;
   try {
     supabase = getSupabaseAdmin();
-    const ipHash = createHmac("sha256", serviceKey).update(clientIp).digest("hex");
+    const ipHash = createHmac("sha256", hmacSecret).update(clientIp).digest("hex");
     const { data, error: rateLimitError } = await supabase.rpc("consume_report_rate_limit", {
       p_key_hash: ipHash,
       p_max_requests: 5,
