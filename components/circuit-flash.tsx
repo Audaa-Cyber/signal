@@ -7,6 +7,7 @@
  * after setting REACTBITS_LICENSE_KEY in .env.local.
  */
 export function CircuitFlash(_props: { colors?: [string, string]; backgroundColor?: string; shape?: "rect" | "square" | "dot" | "diamond"; points?: number; labels?: number; rays?: number; speed?: number; interactive?: boolean; intro?: boolean }) {
+  void _props;
   return (
     <div aria-hidden="true" className="absolute inset-0 overflow-hidden opacity-80">
       <div className="absolute inset-0" style={{ backgroundImage: "radial-gradient(rgba(220,228,239,.52) 1px, transparent 1px)", backgroundSize: "12px 12px", maskImage: "radial-gradient(ellipse at 55% 48%, black 8%, transparent 75%)" }} />
