@@ -4,6 +4,8 @@ Notable project changes are recorded here. This is a human-readable summary; Git
 
 ## Unreleased
 
+- Kept dismissed campaign investigation pages accessible by direct URL so analysts can inspect their audit history; dismissed campaigns remain absent from the active list.
+
 - Made the CI dependency audit a blocking check when vulnerabilities are reported.
 
 - Disabled caching for private analyst report and audit-history responses.
