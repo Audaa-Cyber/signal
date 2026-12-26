@@ -4,6 +4,10 @@ Notable project changes are recorded here. This is a human-readable summary; Git
 
 ## Unreleased
 
+- Committed `package-lock.json` and switched GitHub Actions to `npm ci` with dependency caching; run #367 passed the complete CI pipeline.
+
+
+
 - Added explicit `extracted`, `confirmed`, and `rejected` indicator states with analyst-only confirm/reject actions and append-only audit events.
 - Added indicator verification history to the private analyst report timeline.
 
