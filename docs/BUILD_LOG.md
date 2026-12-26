@@ -87,6 +87,9 @@ This file records implementation milestones. Git commit history remains the cano
 - Added a private report evidence page with masked-by-default phone/payment values.
 - Linked live reports from campaign investigations and kept simulated report records non-interactive.
 
+- Marked analyst report and audit-history endpoints force-dynamic and private/no-store; disabled browser caching for report evidence fetches.
+- Fixed the report viewer's failed-load state so permission/network errors do not leave a permanent loading indicator.
+
 ## Verification notes
 
 - GitHub Actions run #73 passed typecheck, lint, and production build for the initial live-read/transactional ingestion baseline.
