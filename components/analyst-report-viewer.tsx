@@ -59,6 +59,7 @@ export function AnalystReportViewer({ reportId }: { reportId: string }) {
     setAuthorized(null);
     setError("");
     fetch("/api/reports/" + reportId, {
+      cache: "no-store",
       headers: { Authorization: "Bearer " + session.access_token },
     }).then(async (response) => {
       const body = await response.json();
