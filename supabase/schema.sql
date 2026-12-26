@@ -81,7 +81,7 @@ create or replace function public.consume_report_rate_limit(
 )
 returns boolean
 language plpgsql
-security definer
+security invoker
 set search_path = public, pg_temp
 as $$
 declare
