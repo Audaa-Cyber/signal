@@ -30,9 +30,16 @@ The current threshold is 35. These are engineering weights, not probabilities or
 - campaign_reports: report membership and match score.
 - report_evidence: explicit reasons for an association.
 
+## Read path
+
+- Server components use the Supabase service role only on the server to fetch report metadata, campaign links, indicator summaries, and dashboard counts.
+- Raw report text is not returned to dashboard or feed views.
+- Phone and payment indicator values are masked in campaign summaries.
+- If Supabase environment variables are absent, the UI falls back to explicitly labelled simulated seed data.
+
 ## Known MVP limits
 
 - The in-memory rate limiter is not durable across serverless instances.
 - Extraction is not a trained classifier and needs evaluation against labelled examples.
-- Campaign list and investigation pages currently use simulated seed data; they are not yet backed by campaign read APIs.
+- Correlation currently runs as multiple database writes rather than one transaction. A failed intermediate write can leave partial records; move this workflow into a database transaction/RPC before production.
 - Human review, durable abuse controls, report redaction, and moderation workflows remain outstanding.
