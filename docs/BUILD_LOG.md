@@ -43,6 +43,16 @@ This file records implementation milestones. Git commit history remains the cano
 - Removed the cache setting so npm install can run without a lockfile.
 - A follow-up GitHub Actions run was queued; its typecheck, lint, and build results are still pending.
 
+## 2026-12-27: Analyst moderation foundation
+
+- Added Supabase Auth magic-link sign-in for analyst accounts.
+- Added server-side token validation and explicit analyst/admin role checks.
+- Added campaign review actions: start review, confirm, and dismiss.
+- Added a SECURITY INVOKER database function that updates campaign state and inserts an audit event atomically.
+- Added an append-only audit table and analyst-only audit history API/UI.
+- Blocked moderation of simulated campaigns and changes to dismissed campaigns.
+- Added analyst workflow documentation and updated the PRD, security, database, testing, roadmap, TODO, and README files.
+
 ## Verification notes
 
 The repository changes above were committed through GitHub. No local build, lint, typecheck, live Supabase migration, or end-to-end test has been run as part of this work. Implementation is not equivalent to verified behavior.
