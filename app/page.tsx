@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Activity, ArrowDownRight, ArrowUpRight, Bell, ChevronRight, CircleDot, Crosshair, Database, FileSearch, Fingerprint, Globe2, Layers3, Plus, Radio, Shield, ShieldAlert, ShieldCheck, Signal, Sparkles, TrendingUp } from "lucide-react";
+import { Activity, Bell, ChevronRight, Crosshair, FileSearch, Fingerprint, Globe2, Layers3, Plus, Radio, ShieldAlert, ShieldCheck, Signal } from "lucide-react";
 import { CircuitFlash } from "@/components/circuit-flash";
 import { campaigns, reports } from "@/lib/data";
 
