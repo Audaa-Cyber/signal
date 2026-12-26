@@ -159,7 +159,7 @@ Verification: GitHub Actions run #273 passed the trusted-proxy implementation an
 - Tightened AI-provided payment and brand indicator validation to require exact token boundaries instead of substring inclusion.
 - Domain and phone candidates are now checked against the deterministic extractor's normalized observable values; handles still require exact handle matches.
 - Added regression cases proving a payment ID embedded in a longer identifier and a brand embedded in a larger word are rejected.
-- GitHub Actions run #300 was triggered for this final intelligence change; result pending.
+- GitHub Actions run #300 passed the exact-token-boundary validation follow-up.
 
 
 ## 2026-12-27: Exact duplicate candidate detection
@@ -169,3 +169,12 @@ Verification: GitHub Actions run #273 passed the trusted-proxy implementation an
 - The wrapper always delegates submissions to the existing transactional ingestion RPC. Exact duplicates are flagged as candidates but are still stored as independent reports; the existing report ID is never exposed.
 - Updated the report form, README, database design, testing plan, changelog, journal, and TODO.
 - The SQL patch is not applied to a live database; duplicate concurrency and near-duplicate behavior remain unverified.
+
+
+## 2026-12-27: Independent duplicate-candidate reporting
+
+- Reworked duplicate handling to preserve each report as a separate community submission. Exact matches are flagged as candidates, never suppressed.
+- The follow-on SQL wrapper normalizes text, includes submitted type and URL, serializes checks with a transaction advisory lock, and still calls the existing atomic ingestion RPC for every submission.
+- The response exposes only a boolean candidate flag, not the earlier report ID.
+- GitHub Actions run #318 passed typecheck, lint, tests, dependency audit, and production build for the SQL wrapper, API integration, and report UI.
+- Expanded public-summary redaction tests for API-key assignments and URL token query parameters; this last test-only change is awaiting CI.
