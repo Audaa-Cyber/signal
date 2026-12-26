@@ -102,6 +102,7 @@ export async function getCampaignDetail(id: string) {
   if (!configured()) return demoCampaigns.find((item) => item.id === id) ? {
     ...demoCampaigns.find((item) => item.id === id)!, simulated: true,
     status: "unverified", summary: "Illustrative seed campaign, not a verified finding.",
+    relatedReports: demoReports.slice(0, 3).map((item) => ({ ...item, simulated: true })), evidence: [],
   } : null;
   const supabase = getSupabaseAdmin();
   const { data: campaign, error } = await supabase.from("campaigns")
