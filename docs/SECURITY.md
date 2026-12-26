@@ -44,3 +44,7 @@ This document distinguishes implemented safeguards from work that is still requi
 ## Incident and attribution policy
 
 A shared indicator is evidence of overlap, not proof of a shared operator. Signal must use cautious labels such as **possible connection** and must not claim attacker identity based only on automated correlation.
+
+## Dependency security
+
+GitHub Actions now prints a concise npm audit summary. The audit identified a moderate Next.js advisory and a high-severity transitive PostCSS advisory. The project was patched to Next.js 15.5.31 and a PostCSS 8.5.35 override without taking the automatic major-version jump to Next.js 16. The updated audit result is pending. Re-run dependency audit after every dependency update and keep the lockfile committed once it is generated in the project environment.
