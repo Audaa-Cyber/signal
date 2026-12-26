@@ -14,14 +14,21 @@ export async function POST(request: NextRequest) {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!serviceKey) return NextResponse.json({ error: "Report submission is temporarily unavailable." }, { status: 503 });
 
-  const supabase = getSupabaseAdmin();
-  const ipHash = createHmac("sha256", serviceKey).update(clientIp).digest("hex");
-  const { data: withinLimit, error: rateLimitError } = await supabase.rpc("consume_report_rate_limit", {
-    p_key_hash: ipHash,
-    p_max_requests: 5,
-    p_window_seconds: 60
-  });
-  if (rateLimitError) {
+  let supabase: ReturnType<typeof getSupabaseAdmin>;
+  let withinLimit: boolean | null = null;
+  try {
+    supabase = getSupabaseAdmin();
+    const ipHash = createHmac("sha256", serviceKey).update(clientIp).digest("hex");
+    const { data, error: rateLimitError } = await supabase.rpc("consume_report_rate_limit", {
+      p_key_hash: ipHash,
+      p_max_requests: 5,
+      p_window_seconds: 60
+    });
+    if (rateLimitError) {
+      return NextResponse.json({ error: "Report submission is temporarily unavailable." }, { status: 503 });
+    }
+    withinLimit = data;
+  } catch {
     return NextResponse.json({ error: "Report submission is temporarily unavailable." }, { status: 503 });
   }
   if (!withinLimit) return NextResponse.json({ error: "Too many submissions. Try again in a minute." }, { status: 429 });
