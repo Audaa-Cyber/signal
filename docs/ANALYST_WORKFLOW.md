@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Signal's automated campaign matches are hypotheses. An approved analyst can move a campaign into review, confirm a finding, or dismiss it. Every decision is written to an append-only audit table in the same database transaction as the campaign status change.
+Signal's automated campaign matches are hypotheses. Approved analysts can review campaigns and individual reports. Every decision is written to an append-only audit table in the same database transaction as the status change.
 
 ## Authentication and authorization
 
@@ -61,9 +61,16 @@ The campaign investigation page loads audit history only through an endpoint tha
 
 Campaign investigations link to a private report evidence page at `/reports/:id`. The page fetches raw report content, submitted URL, and extracted indicators only after the browser session is validated by the report API and the user has an explicit analyst/admin role. Phone and payment indicators are masked by default with an analyst-controlled reveal toggle. Submitted URLs are displayed as text and are not fetched by Signal. Simulated reports are not linked to the live evidence endpoint.
 
+## Report review actions
+
+On `/reports/:id`, approved analysts can start a review, request additional evidence, or dismiss a report. A request-evidence action requires a note of at least five characters. This is an internal analyst record only: Signal does not currently have reporter accounts or a messaging channel, so it does not send the request to the original anonymous reporter. Dismissed reports are read-only. Report actions and notes appear in the private report audit timeline.
+
+The report moderation RPC writes the report status and audit event in one transaction. Simulated reports cannot be moderated.
+
 ## API
 
-- `GET /api/reports/:id`: analyst-only source report and indicator details.
+- `GET /api/reports/:id`: analyst-only source report, indicator details, and report audit history.
+- `POST /api/reports/:id`: analyst-only `review`, `request_evidence`, or `dismiss` action.
 - `POST /api/campaigns/:id/review`: authenticated campaign review action.
 - `GET /api/campaigns/:id/review`: authenticated audit history.
 
@@ -71,7 +78,7 @@ Both endpoints require `Authorization: Bearer <supabase-access-token>`.
 
 ## Deployment checklist
 
-- [ ] Apply the latest `supabase/schema.sql` to the dedicated Signal Supabase project.
+- [ ] Apply `supabase/schema.sql` and then every SQL migration in filename order to the dedicated Signal Supabase project.
 - [ ] Configure the public Supabase URL and anon key in the deployment environment.
 - [ ] Configure Supabase Auth email provider and redirect URLs.
 - [ ] Provision the first administrator through the SQL editor.
@@ -80,4 +87,4 @@ Both endpoints require `Authorization: Bearer <supabase-access-token>`.
 - [ ] Verify an analyst can review a live campaign.
 - [ ] Verify demo campaigns cannot be changed.
 - [ ] Verify dismissed campaigns cannot be reopened.
-- [ ] Verify every action creates an audit event and failed writes roll back.
+- [ ] Verify every campaign and report action creates an audit event and failed writes roll back.
