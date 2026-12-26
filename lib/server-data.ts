@@ -8,7 +8,7 @@ export type PublicReport = {
   category: string;
   source: string;
   time: string;
-  status: "Correlated" | "Review" | "New";
+  status: "Correlated" | "Review" | "Dismissed" | "New";
   simulated: boolean;
 };
 
@@ -64,7 +64,7 @@ export async function getRecentReports(): Promise<PublicReport[]> {
     category: item.category,
     source: "Community submission",
     time: relativeTime(item.created_at),
-    status: item.status === "correlated" ? "Correlated" : item.status === "review" ? "Review" : "New",
+    status: item.status === "correlated" ? "Correlated" : item.status === "review" ? "Review" : item.status === "dismissed" ? "Dismissed" : "New",
     simulated: item.is_simulated,
   }));
 }
