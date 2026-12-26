@@ -14,7 +14,8 @@ This is the active engineering checklist. A task is not marked complete merely b
 - [ ] Verify missing/malformed Supabase configuration returns a controlled 503 without bypassing throttling.
 - [ ] Verify the first five submissions are accepted and the next submission within 60 seconds is rejected.
 - [ ] Verify rate-limit state is shared across separate server instances.
-- [ ] Add automated API tests for malformed requests, rate limiting, and database failures.
+- [x] Add unit tests for malformed report payloads, URL schemes, size bounds, and accepted payloads.
+- [ ] Add live API/database tests for rate limiting, missing configuration, RPC failures, and database rollback.
 - [x] Replace the multi-request report/correlation writes with one database transaction/RPC.
 - [x] Serialize exact-indicator matching with transaction-level advisory locks to reduce concurrent duplicate campaigns.
 - [ ] Verify transaction rollback and concurrent campaign behavior against Supabase.
@@ -23,7 +24,7 @@ This is the active engineering checklist. A task is not marked complete merely b
 
 ## Intelligence quality
 
-- [ ] Add a labelled evaluation dataset for domains, handles, phone numbers, payment identifiers, and brands.
+- [x] Add an initial labelled evaluation dataset for domains, handles, international phone values, payment identifiers, and brands; broaden it with real-world examples before calibration.
 - [x] Add source-evidence validation tests for AI-extracted indicators (domain and handle cases).
 - [ ] Improve URL/domain parsing and false-positive filtering.
 - [x] Add initial regression tests for URL domains, phone numbers, handles, and preliminary classifications.
@@ -61,8 +62,8 @@ This is the active engineering checklist. A task is not marked complete merely b
 
 ## Product and operations
 
-- [ ] Add empty, loading, error, and success states to all data-backed views.
-- [ ] Add structured logging without raw report text or personal identifiers.
+- [x] Add shared loading/error states and explicit empty states to dashboard, campaign, and feed views; continue checking remaining report form success/error states.
+- [x] Add allowlisted structured operational events without raw report text, submitted URLs, IP addresses, indicator values, tokens, or user IDs to ingestion and analyst moderation APIs.
 - [x] Replace process-local throttling with a database-backed shared rate limit.
 - [ ] Add bot detection, abuse monitoring, trusted-proxy verification, and edge-level quotas.
 - [x] Configure GitHub Actions to run typecheck, lint, tests, and production build.
