@@ -9,7 +9,7 @@ Notable project changes are recorded here. This is a human-readable summary; Git
 - Added a combined campaign investigation timeline for evidence provenance and analyst decisions.
 - Added conservative redaction for email addresses, phone-like values, credential assignments, and sensitive URL query parameters in public campaign summaries.
 - Added a service-role-only cleanup function for expired rate-limit rows; scheduling remains an operations task.
-- Added the follow-on SQL migration for report moderation and rate-limit retention. It must be applied after the base schema.
+- Added the follow-on SQL patch for report moderation and rate-limit retention. It must be applied after the base schema (and after generating the corresponding Supabase CLI migration locally).
 
 
 
