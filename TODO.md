@@ -76,7 +76,7 @@ This is the active engineering checklist. A task is not marked complete merely b
 - [ ] Run local typecheck, lint, tests, and production build.
 - [ ] Deploy and verify the full report-to-investigation flow.
 - [ ] Complete mobile, keyboard, reduced-motion, and screen-reader QA.
-- [ ] Verify trusted proxy headers in the actual deployment provider before enabling IP-based abuse controls.
+- [ ] Configure `TRUSTED_CLIENT_IP_HEADER` only after verifying that the deployment provider overwrites the selected single-IP header; production submissions intentionally fail closed until then.
 
 ## Verification rule
 
