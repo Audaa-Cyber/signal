@@ -131,3 +131,16 @@ Verification: GitHub Actions has not yet run against this batch at the time of t
 - Production report ingestion now returns a controlled 503 when the header is missing, malformed, or contains a forwarding chain. Local development may use loopback when the header is absent.
 - Added regression tests for missing, malformed, valid, and comma-separated header values.
 - The deployment provider is not yet selected/verified, so `TRUSTED_CLIENT_IP_HEADER` must remain unset until proxy behavior is confirmed.
+
+
+## 2026-12-27: API validation, observability, and proxy trust boundary
+
+- Extracted report payload validation into a pure helper and added unit tests for malformed objects, minimum/maximum report content, URL scheme/length, and valid submissions.
+- Added a labelled regression fixture for domains, social handles, international phone values, payment IDs, and brand evidence.
+- Tightened domain normalization to reject malformed host labels and prevent partial matches inside invalid domains.
+- Added allowlisted structured operational events for report ingestion and analyst moderation. Log payloads exclude raw report text, submitted URLs, IP addresses, tokens, indicator values, and user IDs.
+- Replaced implicit trust in `x-forwarded-for` and the shared `unknown` fallback with an explicit proxy-controlled single-IP header. Production submissions return 503 until the deployment provider is verified and `TRUSTED_CLIENT_IP_HEADER` is configured.
+- Added global loading/error boundaries and explicit dashboard, campaign, and feed empty states. Report submission includes loading, success, and error states.
+- Corrected campaign timeline privacy: public server-rendered data contains evidence only; campaign audit history and notes are combined with evidence only inside analyst-authorized client UI.
+
+Verification: GitHub Actions run status is pending for the latest changes. The local development device is offline and no local checks were run. No Signal Supabase project is connected, so migrations and live integration tests remain pending.
