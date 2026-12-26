@@ -1,0 +1,54 @@
+# Signal TODO
+
+Last updated: 2026-12-27
+
+This is the active engineering checklist. A task is not marked complete merely because code was written; verification evidence is required.
+
+## Current milestone: secure ingestion
+
+- [x] Replace process-local in-memory throttling with a Supabase-backed atomic rate-limit RPC.
+- [x] HMAC-hash the client IP before sending the key to Supabase; do not persist raw IP addresses.
+- [x] Restrict the rate-limit RPC to the Supabase service role.
+- [ ] Apply the updated supabase/schema.sql to the connected Supabase project.
+- [ ] Verify the first five submissions are accepted and the next submission within 60 seconds is rejected.
+- [ ] Verify rate-limit state is shared across separate server instances.
+- [ ] Add automated tests for malformed requests, rate limiting, and database failures.
+- [ ] Replace the remaining multi-request report/correlation writes with one database transaction/RPC.
+- [ ] Add cleanup/retention for expired rate-limit rows.
+
+## Intelligence quality
+
+- [ ] Add a labelled evaluation dataset for domains, handles, phone numbers, payment identifiers, and brands.
+- [ ] Improve URL/domain parsing and false-positive filtering.
+- [ ] Add normalization tests for each indicator type.
+- [ ] Separate extracted indicators from analyst-confirmed indicators.
+- [ ] Calibrate match scores against labelled examples; do not present heuristic scores as probabilities.
+- [ ] Add duplicate-report detection without merging campaigns on wording alone.
+
+## Investigation and moderation
+
+- [ ] Add analyst review actions: confirm, dismiss, request more evidence.
+- [ ] Add append-only audit events for campaign and report status changes.
+- [ ] Show the exact evidence supporting each possible campaign link.
+- [ ] Add safe redaction for names, credentials, phone numbers, and payment details in public summaries.
+- [ ] Add campaign status and evidence provenance to the investigation timeline.
+
+## Community and privacy
+
+- [ ] Define anonymous reporter identity and abuse controls.
+- [ ] Add user feedback on report usefulness without exposing reporter identity.
+- [ ] Define contribution scoring only after moderation and abuse protections exist.
+- [ ] Add report retention and deletion policy.
+
+## Product and operations
+
+- [ ] Add empty, loading, error, and success states to all data-backed views.
+- [ ] Add structured logging without raw report text or personal identifiers.
+- [ ] Add production-grade distributed abuse protection.
+- [ ] Add automated CI checks for typecheck, lint, and build.
+- [ ] Run local typecheck, lint, and production build.
+- [ ] Deploy and verify the full report-to-investigation flow.
+
+## Verification rule
+
+A feature moves to Done only after implementation and a recorded verification result. Items marked pending are not production-ready.
