@@ -42,3 +42,62 @@ export async function GET(
     return NextResponse.json({ error: "The analyst report service is temporarily unavailable." }, { status: 503 });
   }
 }
+
+
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const authorization = request.headers.get("authorization") ?? "";
+  const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
+  if (!token) return NextResponse.json({ error: "Analyst sign-in required." }, { status: 401 });
+
+  let payload: { action?: string; note?: string };
+  try {
+    payload = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+  }
+
+  const action = typeof payload.action === "string" ? payload.action : "";
+  const note = typeof payload.note === "string" ? payload.note.trim() : "";
+  if (!["review", "request_evidence", "dismiss"].includes(action)) {
+    return NextResponse.json({ error: "Choose a valid report review action." }, { status: 400 });
+  }
+  if (note.length > 1000 || (action === "request_evidence" && note.length < 5)) {
+    return NextResponse.json({ error: action === "request_evidence" ? "Describe the additional evidence needed (at least 5 characters)." : "Review notes must be 1,000 characters or fewer." }, { status: 400 });
+  }
+
+  try {
+    const supabase = getSupabaseAdmin();
+    const { data: authData, error: authError } = await supabase.auth.getUser(token);
+    const user = authData.user;
+    if (authError || !user) return NextResponse.json({ error: "Your analyst session is invalid or expired." }, { status: 401 });
+
+    const { data: profile, error: profileError } = await supabase
+      .from("analyst_profiles").select("role").eq("user_id", user.id).maybeSingle();
+    if (profileError) return NextResponse.json({ error: "Analyst access could not be verified." }, { status: 503 });
+    if (!profile || !["analyst", "admin"].includes(profile.role)) {
+      return NextResponse.json({ error: "This account does not have analyst permissions." }, { status: 403 });
+    }
+
+    const { id } = await params;
+    const { data, error } = await supabase.rpc("review_report", {
+      p_report_id: id,
+      p_actor_id: user.id,
+      p_action: action,
+      p_note: note || null,
+    });
+    if (error) {
+      if (error.message.includes("Report not found")) return NextResponse.json({ error: "Report not found." }, { status: 404 });
+      if (error.message.includes("Simulated reports")) return NextResponse.json({ error: "Demo reports cannot be moderated." }, { status: 409 });
+      if (error.message.includes("Dismissed reports")) return NextResponse.json({ error: "Dismissed reports cannot be changed." }, { status: 409 });
+      if (error.message.includes("Analyst access")) return NextResponse.json({ error: "Analyst permissions are required." }, { status: 403 });
+      return NextResponse.json({ error: "The report review action could not be saved." }, { status: 500 });
+    }
+
+    return NextResponse.json({ result: data }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch {
+    return NextResponse.json({ error: "The report review service is temporarily unavailable." }, { status: 503 });
+  }
+}
