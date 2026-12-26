@@ -35,6 +35,10 @@ Moved dashboard metrics, campaign lists, campaign details, and feed views toward
 
 Replaced the in-memory request limiter with a database-backed atomic rate-limit RPC. The API sends an HMAC digest of the client IP to Supabase rather than storing the raw IP. The matching SQL schema is committed, but still needs to be applied and verified against the actual Supabase project.
 
+### Transactional ingestion
+
+Replaced the report API's sequence of separate database writes with one SECURITY INVOKER PostgreSQL function. Report creation, indicator storage, exact-match campaign selection, campaign membership, and evidence creation now share a single transaction. Transaction-level advisory locks serialize reports sharing exact indicators. This is committed but still needs to be applied and tested against the actual Signal Supabase database.
+
 ## Current status
 
 - [x] Initial product and application foundation.
@@ -43,7 +47,8 @@ Replaced the in-memory request limiter with a database-backed atomic rate-limit 
 - [x] Database-backed rate-limit implementation committed.
 - [ ] Apply and verify the rate-limit SQL in Supabase.
 - [ ] Add automated tests and run local typecheck, lint, and build.
-- [ ] Make report creation and campaign correlation transactional.
+- [x] Implement transactional report creation and campaign correlation.
+- [ ] Verify transactional rollback and concurrent matching against the Signal database.
 - [ ] Build analyst review and audit history.
 - [ ] Improve extraction quality with labelled evaluation data.
 - [ ] Complete production security and deployment verification.
