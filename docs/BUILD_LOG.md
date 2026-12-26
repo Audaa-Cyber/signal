@@ -186,4 +186,5 @@ Verification: GitHub Actions run #273 passed the trusted-proxy implementation an
 - Added transactional `review_indicator` RPC with analyst-role checks, row locking, and append-only indicator audit events.
 - Added analyst-only `POST /api/indicators/:id/review` with bounded JSON input.
 - Added confirm/reject controls to the private report evidence viewer and included indicator audit events in the report's private timeline.
+- GitHub Actions run #351 passed typecheck, lint, regression tests, dependency audit, and production build for the indicator verification workflow and public campaign read-model updates.
 - Live database authorization, state transitions, and rollback tests remain pending.
