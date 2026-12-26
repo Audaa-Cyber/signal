@@ -33,7 +33,7 @@ This is the active engineering checklist. A task is not marked complete merely b
 - [ ] Separate extracted indicators from analyst-confirmed indicators in the data model and UI.
 - [ ] Calibrate match scores against labelled examples; do not present heuristic scores as probabilities.
 - [x] Add exact duplicate-candidate detection using normalized content plus submitted type/URL, serialized with a transaction advisory lock; every submission is still stored independently and wording similarity is never used.
-- [ ] Verify exact duplicate suppression, concurrent duplicate submissions, and near-duplicate non-suppression against the live database.
+- [ ] Verify exact duplicate-candidate detection, concurrent submissions, and near-duplicate handling against the live database.
 
 ## Investigation and moderation
 
