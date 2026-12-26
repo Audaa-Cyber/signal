@@ -73,6 +73,8 @@ create table if not exists public.report_rate_limits (
 );
 
 alter table public.report_rate_limits enable row level security;
+revoke all on table public.report_rate_limits from anon, authenticated;
+grant select, insert, update, delete on table public.report_rate_limits to service_role;
 
 create or replace function public.consume_report_rate_limit(
   p_key_hash text,
@@ -82,7 +84,7 @@ create or replace function public.consume_report_rate_limit(
 returns boolean
 language plpgsql
 security invoker
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   current_count integer;
