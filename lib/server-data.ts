@@ -109,7 +109,7 @@ export async function getCampaignDetail(id: string) {
     .select("id,name,category,confidence_label,status,summary,is_simulated,updated_at")
     .eq("id", id).maybeSingle();
   if (error) throw new Error("Could not load campaign details.");
-  if (!campaign || campaign.status === "dismissed") return null;
+  if (!campaign) return null;
   const { data: links, error: linksError } = await supabase.from("campaign_reports")
     .select("report_id,match_score").eq("campaign_id", id);
   if (linksError) throw new Error("Could not load campaign report links.");
