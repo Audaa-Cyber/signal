@@ -125,3 +125,8 @@ Added a follow-on SQL migration that extends append-only audit events to report 
 ### Report workflow and production boundary hardening
 
 Added report-level analyst actions (review, request evidence, dismiss) with transactional audit records and a private report timeline. Campaign evidence provenance and analyst status changes are combined in the investigation timeline, but audit notes are fetched only after analyst authorization; public campaign pages never receive internal audit notes. Added conservative public-summary redaction, labelled extraction/evidence fixtures, report payload validation tests, and allowlisted structured logs. Tightened domain parsing against malformed host labels. Production rate limiting no longer trusts arbitrary `x-forwarded-for` input: it requires a configured single-IP header from a verified proxy and fails closed if that value is missing or malformed. The actual deployment provider and Signal Supabase project are still not configured, so live verification remains blocked.
+
+
+### Exact duplicate report suppression
+
+Added exact duplicate suppression to the follow-on SQL patch. It canonicalizes whitespace and case, includes submitted type and URL, and serializes concurrent checks with a transaction advisory lock. It verifies exact normalized equality after hash lookup, stores no fingerprint, and never treats similar wording as a duplicate. The ingestion API returns a generic duplicate response without disclosing the existing report ID. This is code-complete but still needs live Supabase tests for concurrent submissions and near-duplicate behavior.
