@@ -4,6 +4,11 @@ Notable project changes are recorded here. This is a human-readable summary; Git
 
 ## Unreleased
 
+- Added explicit `extracted`, `confirmed`, and `rejected` indicator states with analyst-only confirm/reject actions and append-only audit events.
+- Added indicator verification history to the private analyst report timeline.
+
+
+
 - Added exact duplicate-candidate detection using normalized text plus submitted type/URL, transaction advisory locking, and exact-value comparison. Each report is still stored independently; near-duplicate wording is not merged.
 - The report form explains when an exact match was previously received while preserving the new report as independent evidence.
 
