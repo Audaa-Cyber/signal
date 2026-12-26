@@ -41,6 +41,10 @@ Rotating `RATE_LIMIT_HMAC_SECRET` changes the HMAC namespace and effectively res
 
 Run the complete supabase/schema.sql file in the Supabase SQL editor for a new project. For an existing project, use a tracked Supabase CLI migration for schema changes. The rate-limit table and function are currently in the base schema file. Generate a CLI migration locally when the project workspace is online, rather than hand-naming a migration file. Confirm the RPC exists before deploying the updated report API.
 
+## Exact duplicate suppression
+
+The follow-on SQL patch adds `ingest_report_deduplicated`. It normalizes whitespace and case in the report body, then includes the submitted type and URL in a transient MD5 fingerprint. A transaction advisory lock serializes identical submissions. The database then compares the normalized text and metadata exactly before suppressing a duplicate, so hash collisions do not cause false matches. The fingerprint is not persisted. Different wording is not treated as a duplicate, and the original `ingest_report` transaction remains responsible for creating indicators, campaign links, and evidence.
+
 ## Report moderation and rate-limit retention
 
 The manual SQL patch `supabase/patches/report_moderation_and_retention.sql` extends audit event entity/action constraints and adds `review_report`. Report actions (`review`, `request_evidence`, `dismiss`) update report status and append an audit event in one transaction. Request-evidence actions require a note of at least five characters; this records an analyst request internally and does not message the anonymous reporter.
