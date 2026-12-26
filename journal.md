@@ -135,3 +135,8 @@ Added exact duplicate-candidate detection to the follow-on SQL patch. It canonic
 ### Extracted versus analyst-confirmed indicators
 
 Added explicit indicator verification states: extracted, confirmed, and rejected. New machine-extracted observables remain unverified by default. Approved analysts can confirm or reject each indicator with an optional note; the database records reviewer, timestamp, state transition, and audit event transactionally. The private report view exposes these controls and includes indicator decisions in the analyst-only timeline. The migration and live authorization/rollback tests remain pending.
+
+
+### Reproducible dependency installs
+
+Generated and committed `package-lock.json` through a temporary CI artifact/commit workflow, then removed that temporary workflow behavior and switched CI to `npm ci` with npm caching. GitHub Actions run #367 passed the complete pipeline.
