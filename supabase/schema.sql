@@ -340,3 +340,135 @@ $$;
 
 revoke all on function public.ingest_report(text, text, text, text, jsonb) from public, anon, authenticated;
 grant execute on function public.ingest_report(text, text, text, text, jsonb) to service_role;
+
+
+-- Analyst identities are provisioned by an administrator after the user signs in
+-- through Supabase Auth. No self-service role assignment is exposed.
+create table if not exists public.analyst_profiles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  role text not null check (role in ('analyst', 'admin')),
+  created_at timestamptz not null default now()
+);
+
+alter table public.analyst_profiles enable row level security;
+revoke all on table public.analyst_profiles from public, anon, authenticated;
+grant select on table public.analyst_profiles to service_role;
+
+-- Append-only moderation history. No update/delete privileges are granted.
+create table if not exists public.audit_events (
+  id uuid primary key default gen_random_uuid(),
+  actor_id uuid not null references auth.users(id),
+  entity_type text not null check (entity_type in ('campaign')),
+  entity_id uuid not null,
+  action text not null check (action in ('review', 'confirm', 'dismiss')),
+  previous_state jsonb not null,
+  new_state jsonb not null,
+  note text,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists audit_events_entity_idx
+  on public.audit_events(entity_type, entity_id, created_at desc);
+
+alter table public.audit_events enable row level security;
+revoke all on table public.audit_events from public, anon, authenticated;
+revoke update, delete, truncate on table public.audit_events from service_role;
+grant select, insert on table public.audit_events to service_role;
+
+-- Campaign review and its audit event commit or roll back together.
+create or replace function public.review_campaign(
+  p_campaign_id uuid,
+  p_actor_id uuid,
+  p_action text,
+  p_note text default null
+)
+returns jsonb
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  actor_role text;
+  campaign_row public.campaigns%rowtype;
+  next_status text;
+  next_confidence text;
+  previous_data jsonb;
+  next_data jsonb;
+  event_id uuid;
+begin
+  if p_action not in ('review', 'confirm', 'dismiss') then
+    raise exception 'Invalid review action';
+  end if;
+  if p_note is not null and length(p_note) > 1000 then
+    raise exception 'Review note is too long';
+  end if;
+
+  select role into actor_role
+  from public.analyst_profiles
+  where user_id = p_actor_id;
+
+  if actor_role is null then
+    raise exception 'Analyst access required';
+  end if;
+
+  select * into campaign_row
+  from public.campaigns
+  where id = p_campaign_id
+  for update;
+
+  if not found then
+    raise exception 'Campaign not found';
+  end if;
+  if campaign_row.is_simulated then
+    raise exception 'Simulated campaigns cannot be moderated';
+  end if;
+
+  previous_data := jsonb_build_object(
+    'status', campaign_row.status,
+    'confidence_label', campaign_row.confidence_label
+  );
+
+  next_status := case p_action
+    when 'review' then 'under_review'
+    when 'confirm' then 'confirmed'
+    when 'dismiss' then 'dismissed'
+  end;
+
+  next_confidence := case p_action
+    when 'review' then 'Under analyst review'
+    when 'confirm' then 'Analyst reviewed'
+    when 'dismiss' then 'Dismissed'
+  end;
+
+  update public.campaigns
+  set status = next_status,
+      confidence_label = next_confidence,
+      updated_at = now()
+  where id = p_campaign_id;
+
+  next_data := jsonb_build_object(
+    'status', next_status,
+    'confidence_label', next_confidence
+  );
+
+  insert into public.audit_events (
+    actor_id, entity_type, entity_id, action,
+    previous_state, new_state, note
+  )
+  values (
+    p_actor_id, 'campaign', p_campaign_id, p_action,
+    previous_data, next_data, nullif(btrim(p_note), '')
+  )
+  returning id into event_id;
+
+  return jsonb_build_object(
+    'campaignId', p_campaign_id,
+    'status', next_status,
+    'confidence', next_confidence,
+    'auditEventId', event_id
+  );
+end;
+$$;
+
+revoke all on function public.review_campaign(uuid, uuid, text, text) from public, anon, authenticated;
+grant execute on function public.review_campaign(uuid, uuid, text, text) to service_role;
