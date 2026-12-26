@@ -1,24 +1,30 @@
+import { createHmac } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { extractIntelligence } from "@/lib/intelligence";
 import { getSupabaseAdmin } from "@/lib/supabase";
 
 export const runtime = "nodejs";
-const recentRequests = new Map<string, number[]>();
 const weights: Record<string, number> = { domain: 40, handle: 35, phone: 35, payment: 40, brand: 20 };
 const MATCH_THRESHOLD = 35;
 
-function rateLimited(ip: string) {
-  const now = Date.now();
-  const recent = (recentRequests.get(ip) ?? []).filter((time) => now - time < 60_000);
-  if (recent.length >= 5) return true;
-  recent.push(now);
-  recentRequests.set(ip, recent);
-  return false;
-}
 
 export async function POST(request: NextRequest) {
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (rateLimited(forwarded)) return NextResponse.json({ error: "Too many submissions. Try again in a minute." }, { status: 429 });
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const clientIp = forwarded || request.headers.get("x-real-ip")?.trim() || "unknown";
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceKey) return NextResponse.json({ error: "Report submission is temporarily unavailable." }, { status: 503 });
+
+  const supabase = getSupabaseAdmin();
+  const ipHash = createHmac("sha256", serviceKey).update(clientIp).digest("hex");
+  const { data: withinLimit, error: rateLimitError } = await supabase.rpc("consume_report_rate_limit", {
+    p_key_hash: ipHash,
+    p_max_requests: 5,
+    p_window_seconds: 60
+  });
+  if (rateLimitError) {
+    return NextResponse.json({ error: "Report submission is temporarily unavailable." }, { status: 503 });
+  }
+  if (!withinLimit) return NextResponse.json({ error: "Too many submissions. Try again in a minute." }, { status: 429 });
 
   let payload: { content?: string; kind?: string; url?: string };
   try { payload = await request.json(); } catch { return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 }); }
@@ -29,7 +35,6 @@ export async function POST(request: NextRequest) {
   if (suppliedUrl && !/^https?:\/\//i.test(suppliedUrl)) return NextResponse.json({ error: "URL must start with http:// or https://." }, { status: 400 });
 
   try {
-    const supabase = getSupabaseAdmin();
     const extracted = await extractIntelligence([content, suppliedUrl].filter(Boolean).join("\n"));
     const { data: report, error: reportError } = await supabase.from("reports").insert({
       content, category: extracted.category, submitted_type: payload.kind ?? "Suspicious activity",
