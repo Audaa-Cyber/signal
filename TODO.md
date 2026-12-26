@@ -49,7 +49,9 @@ This is the active engineering checklist. A task is not marked complete merely b
 - [ ] Add structured logging without raw report text or personal identifiers.
 - [x] Replace process-local throttling with a database-backed shared rate limit.
 - [ ] Add bot detection, abuse monitoring, trusted-proxy verification, and edge-level quotas.
-- [ ] Add automated CI checks for typecheck, lint, and build.
+- [x] Configure GitHub Actions to run typecheck, lint, and build.
+- [ ] Get a green CI run on the latest commit.
+- [ ] Commit package-lock.json and switch CI to npm ci with dependency caching.
 - [ ] Run local typecheck, lint, and production build.
 - [ ] Deploy and verify the full report-to-investigation flow.
 
