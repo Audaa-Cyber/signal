@@ -72,6 +72,8 @@ This file records implementation milestones. Git commit history remains the cano
 - AI-proposed indicators are now checked against normalized source text; AI categories are restricted to an allowlist, and deterministic tactics/summary remain the user-facing fallback.
 - Added regression tests and wired `npm test` into GitHub Actions.
 
+- Extracted AI source-evidence validation into a reusable helper and added regression tests for hallucinated domains and email-versus-handle confusion.
+
 ## Verification notes
 
 - GitHub Actions run #73 passed typecheck, lint, and production build for the initial live-read/transactional ingestion baseline.
