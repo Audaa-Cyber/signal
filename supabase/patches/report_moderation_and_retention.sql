@@ -267,6 +267,8 @@ as $$
 declare
   actor_role text;
   indicator_row public.indicators%rowtype;
+  report_is_simulated boolean;
+  report_status text;
   next_status text;
   event_id uuid;
 begin
@@ -290,6 +292,17 @@ begin
   for update;
   if not found then
     raise exception 'Indicator not found';
+  end if;
+
+  select is_simulated, status into report_is_simulated, report_status
+  from public.reports
+  where id = indicator_row.report_id
+  for update;
+  if report_is_simulated then
+    raise exception 'Simulated indicators cannot be reviewed';
+  end if;
+  if report_status = 'dismissed' then
+    raise exception 'Dismissed report indicators cannot be changed';
   end if;
 
   next_status := case p_action
