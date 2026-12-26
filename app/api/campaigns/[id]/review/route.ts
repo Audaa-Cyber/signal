@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { logOperationalEvent } from "@/lib/logger";
+import { readBoundedJsonObject } from "@/lib/request-json";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -54,12 +55,11 @@ export async function POST(
     return NextResponse.json({ error: "Analyst sign-in required." }, { status: 401 });
   }
 
-  let payload: { action?: string; note?: string };
-  try {
-    payload = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+  const parsed = await readBoundedJsonObject<{ action?: string; note?: string }>(request, 4096);
+  if (!parsed.ok) {
+    return NextResponse.json({ error: parsed.error }, { status: parsed.status });
   }
+  const payload = parsed.value;
 
   const action = typeof payload.action === "string" ? payload.action : "";
   const note = typeof payload.note === "string" ? payload.note.trim() : "";
