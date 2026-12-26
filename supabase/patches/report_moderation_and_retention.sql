@@ -5,13 +5,13 @@ alter table public.audit_events
   drop constraint if exists audit_events_entity_type_check;
 alter table public.audit_events
   add constraint audit_events_entity_type_check
-  check (entity_type in ('campaign', 'report'));
+  check (entity_type in ('campaign', 'report', 'indicator'));
 
 alter table public.audit_events
   drop constraint if exists audit_events_action_check;
 alter table public.audit_events
   add constraint audit_events_action_check
-  check (action in ('review', 'confirm', 'dismiss', 'request_evidence'));
+  check (action in ('review', 'confirm', 'dismiss', 'request_evidence', 'confirm_indicator', 'reject_indicator'));
 
 create index if not exists reports_status_created_at_idx
   on public.reports(status, created_at desc);
@@ -233,4 +233,98 @@ $$;
 revoke all on function public.ingest_report_with_duplicate_check(text, text, text, text, jsonb)
   from public, anon, authenticated;
 grant execute on function public.ingest_report_with_duplicate_check(text, text, text, text, jsonb)
+  to service_role;
+
+
+-- Distinguish machine-extracted indicators from analyst-confirmed observables.
+alter table public.indicators
+  add column if not exists verification_status text not null default 'extracted';
+alter table public.indicators
+  add column if not exists verified_by uuid references auth.users(id);
+alter table public.indicators
+  add column if not exists verified_at timestamptz;
+
+alter table public.indicators
+  drop constraint if exists indicators_verification_status_check;
+alter table public.indicators
+  add constraint indicators_verification_status_check
+  check (verification_status in ('extracted', 'confirmed', 'rejected'));
+
+create index if not exists indicators_verification_status_idx
+  on public.indicators(verification_status, created_at desc);
+
+create or replace function public.review_indicator(
+  p_indicator_id uuid,
+  p_actor_id uuid,
+  p_action text,
+  p_note text default null
+)
+returns jsonb
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  actor_role text;
+  indicator_row public.indicators%rowtype;
+  next_status text;
+  event_id uuid;
+begin
+  if p_action not in ('confirm_indicator', 'reject_indicator') then
+    raise exception 'Invalid indicator review action';
+  end if;
+  if p_note is not null and length(p_note) > 1000 then
+    raise exception 'Review note is too long';
+  end if;
+
+  select role into actor_role
+  from public.analyst_profiles
+  where user_id = p_actor_id;
+  if actor_role is null then
+    raise exception 'Analyst access required';
+  end if;
+
+  select * into indicator_row
+  from public.indicators
+  where id = p_indicator_id
+  for update;
+  if not found then
+    raise exception 'Indicator not found';
+  end if;
+
+  next_status := case p_action
+    when 'confirm_indicator' then 'confirmed'
+    else 'rejected'
+  end;
+
+  update public.indicators
+  set verification_status = next_status,
+      verified_by = p_actor_id,
+      verified_at = now()
+  where id = p_indicator_id;
+
+  insert into public.audit_events (
+    actor_id, entity_type, entity_id, action,
+    previous_state, new_state, note
+  )
+  values (
+    p_actor_id, 'indicator', p_indicator_id,
+    p_action,
+    jsonb_build_object('verification_status', indicator_row.verification_status),
+    jsonb_build_object('verification_status', next_status),
+    nullif(btrim(p_note), '')
+  )
+  returning id into event_id;
+
+  return jsonb_build_object(
+    'indicatorId', p_indicator_id,
+    'verificationStatus', next_status,
+    'auditEventId', event_id
+  );
+end;
+$$;
+
+revoke all on function public.review_indicator(uuid, uuid, text, text)
+  from public, anon, authenticated;
+grant execute on function public.review_indicator(uuid, uuid, text, text)
   to service_role;
