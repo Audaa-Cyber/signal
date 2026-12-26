@@ -4,8 +4,8 @@ Notable project changes are recorded here. This is a human-readable summary; Git
 
 ## Unreleased
 
-- Added exact duplicate report suppression using normalized text plus submitted type/URL, transaction advisory locking, and exact-value comparison. Near-duplicate wording is not merged or suppressed.
-- The report form now explains when an exact duplicate was already received without revealing the existing report ID.
+- Added exact duplicate-candidate detection using normalized text plus submitted type/URL, transaction advisory locking, and exact-value comparison. Each report is still stored independently; near-duplicate wording is not merged.
+- The report form explains when an exact match was previously received while preserving the new report as independent evidence.
 
 
 
