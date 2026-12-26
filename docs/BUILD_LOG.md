@@ -160,3 +160,12 @@ Verification: GitHub Actions run #273 passed the trusted-proxy implementation an
 - Domain and phone candidates are now checked against the deterministic extractor's normalized observable values; handles still require exact handle matches.
 - Added regression cases proving a payment ID embedded in a longer identifier and a brand embedded in a larger word are rejected.
 - GitHub Actions run #300 was triggered for this final intelligence change; result pending.
+
+
+## 2026-12-27: Exact duplicate report suppression
+
+- Added a database wrapper RPC that normalizes whitespace and case, includes submitted type and URL, and uses a transient MD5 fingerprint plus transaction advisory lock to serialize exact duplicates.
+- The query confirms normalized content and metadata equality after hash matching; the fingerprint is not stored and hash collisions cannot suppress a different report.
+- The wrapper delegates new submissions to the existing transactional ingestion RPC. Exact duplicates return a generic duplicate status without exposing the existing report ID to the submitter.
+- Updated the report form, README, database design, testing plan, changelog, journal, and TODO.
+- The SQL patch is not applied to a live database; duplicate concurrency and near-duplicate behavior remain unverified.
