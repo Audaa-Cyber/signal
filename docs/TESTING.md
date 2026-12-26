@@ -6,6 +6,8 @@ GitHub Actions run #73 passed dependency installation, typecheck, lint, and prod
 
 ## Local checks
 
+The latest changes have not yet been verified by a local run. The user's registered desktop is currently offline, so do not mark these checks complete until the project workspace is reachable.
+
 - npm install
 - npm run typecheck
 - npm run lint
@@ -13,11 +15,12 @@ GitHub Actions run #73 passed dependency installation, typecheck, lint, and prod
 
 ## Intelligence extraction regression tests
 
-Run `npm test`. The current suite covers URL/domain normalization, phone normalization and short-number rejection, email-versus-handle detection, repeated-domain deduplication, and cautious preliminary classification. Expand coverage for payment identifiers, brands, international phone edge cases, and broader false-positive cases. Source-evidence validation now has domain and handle regression tests.
+Run `npm test`. The current suite covers URL/domain normalization, phone normalization and short-number rejection, email-versus-handle detection, repeated-domain deduplication, and cautious preliminary classification. A labelled fixture now covers domains, handles, international phone values, payment IDs, and brands. Payment and brand cases currently test source-evidence validation rather than deterministic extraction. Expand with additional international, false-positive, and real-world examples. Source-evidence validation now has domain and handle regression tests.
 
 ## Report API cases
 
 - Reject invalid JSON with HTTP 400.
+- Unit-test malformed payload objects, short/long content, invalid URL schemes, oversized URLs, and valid payloads.
 - Reject request bodies larger than 16 KB before JSON parsing.
 - Reject non-object JSON payloads.
 - Reject content shorter than 20 characters.
@@ -90,6 +93,9 @@ Run `npm test`. The current suite covers URL/domain normalization, phone normali
 - Simulated records are visibly labelled.
 
 ## Manual UI checks
+
+- Shared loading and service-error states.
+- Dashboard, campaign list, and feed empty states.
 
 - Report submission success and error states.
 - Rate-limit error state.
