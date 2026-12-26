@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 const allowedActions = new Set(["review", "confirm", "dismiss"]);
 
@@ -32,7 +33,7 @@ export async function GET(
       .eq("entity_type", "campaign").eq("entity_id", id)
       .order("created_at", { ascending: false }).limit(25);
     if (error) return NextResponse.json({ error: "Audit history could not be loaded." }, { status: 503 });
-    return NextResponse.json({ events: data ?? [] });
+    return NextResponse.json({ events: data ?? [] }, { headers: { "Cache-Control": "private, no-store" } });
   } catch {
     return NextResponse.json({ error: "The review service is temporarily unavailable." }, { status: 503 });
   }
