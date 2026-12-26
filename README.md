@@ -66,7 +66,7 @@ Set `AI_API_KEY`, `AI_BASE_URL` and `AI_MODEL` to use an OpenAI-compatible chat 
 - [Product requirements](docs/PRD.md)
 - [Architecture](docs/architecture.md)
 - [Database design](docs/DATABASE.md)
-- [Security controls](docs/SECURITY.md) and [threat model](docs/threat-model.md)
+- [Security controls](docs/SECURITY.md), [reporter privacy](docs/REPORTER_PRIVACY.md), and [threat model](docs/threat-model.md)
 - [Analyst review workflow](docs/ANALYST_WORKFLOW.md)
 - [Testing plan](docs/TESTING.md)
 - [Roadmap](docs/ROADMAP.md)
