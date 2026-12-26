@@ -44,14 +44,14 @@ Set `AI_API_KEY`, `AI_BASE_URL` and `AI_MODEL` to use an OpenAI-compatible chat 
 - The rate limit allows five requests per 60 seconds per HMAC-hashed client IP. In production, the client IP is accepted only from the explicitly configured `TRUSTED_CLIENT_IP_HEADER`; the value must be a single valid IP supplied by a proxy that overwrites that header. Do not configure this until the hosting provider's behavior is verified. Raw IP addresses are not written to the rate-limit table; the HMAC uses a dedicated `RATE_LIMIT_HMAC_SECRET`. The RPC is restricted to the service role.
 - Both the base `supabase/schema.sql` and the follow-on SQL patch must be applied before the current report API can work. The patch adds the duplicate-candidate wrapper used by ingestion, report moderation, and rate-limit cleanup. Production report ingestion also requires a verified trusted proxy header configuration. Runtime verification is still pending.
 - Matching thresholds are based on shared observable identifiers (domain 40, handle 35, phone 35, payment identifier 40, brand 20). Similar wording alone does not create a campaign.
-- Campaign and report moderation use analyst-only APIs with 4 KB bounded JSON bodies and append-only transactional audit events. The private report viewer supports review, request-more-evidence, and dismissal actions.
+- Campaign and report moderation use analyst-only APIs with 4 KB bounded JSON bodies and append-only transactional audit events. The private report viewer supports report review, request-more-evidence, dismissal, and per-indicator confirm/reject actions. Extracted indicators remain explicitly unverified until an analyst confirms them.
 - Public campaign summaries pass through conservative redaction. This is a safeguard, not a guarantee; review summaries before publication.
 - A service-role-only cleanup function removes expired rate-limit rows. Schedule it daily using the target platform's scheduler.
 - SQL patches, live authorization, throttling, transaction rollback, and browser end-to-end flows still require verification against the dedicated Signal Supabase project.
 
 ## Analyst moderation and retention
 
-- `POST /api/reports/:id` supports analyst-only `review`, `request_evidence`, and `dismiss` actions. Request-evidence actions require a note and are recorded for analysts; Signal does not currently send a message to the anonymous reporter.
+- `POST /api/reports/:id` supports analyst-only `review`, `request_evidence`, and `dismiss` actions. `POST /api/indicators/:id/review` supports analyst-only `confirm_indicator` and `reject_indicator` actions. Request-evidence actions require a note and are recorded for analysts; Signal does not currently send a message to the anonymous reporter.
 - Apply `supabase/patches/report_moderation_and_retention.sql` after the base schema (and after generating the corresponding Supabase CLI migration locally). The patch extends audit events to report records and adds `review_report` plus `cleanup_report_rate_limits`.
 - Schedule `select public.cleanup_report_rate_limits(interval '2 days');` daily. The function rejects retention intervals outside one hour to 90 days.
 
