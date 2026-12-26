@@ -57,7 +57,8 @@ This is the active engineering checklist. A task is not marked complete merely b
 
 ## Community and privacy
 
-- [ ] Define anonymous reporter identity and abuse controls.
+- [x] Define the no-account anonymous reporter model and MVP IP-HMAC rate-limit controls in `docs/REPORTER_PRIVACY.md`.
+- [ ] Verify the production proxy, schedule rate-limit cleanup, and add bot/edge abuse controls.
 - [ ] Add user feedback on report usefulness without exposing reporter identity.
 - [ ] Define contribution scoring only after moderation and abuse protections exist.
 - [ ] Add report retention and deletion policy.
