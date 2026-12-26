@@ -4,6 +4,8 @@ Notable project changes are recorded here. This is a human-readable summary; Git
 
 ## Unreleased
 
+- Disabled caching for private analyst report and audit-history responses.
+
 - Added analyst-only source report details with raw submission access and masked-by-default sensitive indicators.
 - Linked live campaign reports to the private evidence viewer while leaving simulated report cards non-interactive.
 
