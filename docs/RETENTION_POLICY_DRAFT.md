@@ -1,6 +1,6 @@
 # Report retention policy draft
 
-<badge>Proposed only · requires product-owner and legal review</badge>
+**Status: Proposed only. Requires product-owner and legal review.**
 
 This document is a proposal, not an active deletion policy. Do not schedule report deletion until the retention periods and applicable legal requirements have been approved.
 
