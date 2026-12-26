@@ -22,7 +22,7 @@ export default async function CampaignDetail({ params }: { params: Promise<{ id:
         </div>
         <div className="rounded-xl border border-white/[.07] bg-white/[.02] p-4">
           <div className="kicker mb-3">Recorded matching evidence</div>
-          <div className="space-y-2">{campaign.evidence.length ? campaign.evidence.map((item, index) => <div key={index} className="flex items-center justify-between gap-3 text-xs"><span className="text-slate-200">Exact {item.evidence_type} match</span><span className="text-[10px] text-slate-500">{linked.find((report) => report.id === item.report_id)?.title ?? "Linked report"}</span></div>) : <p className="text-xs text-slate-500">{campaign.simulated ? "Seed relationships are illustrative, not database evidence." : "No evidence rows are recorded for this campaign yet."}</p>}</div>
+          <div className="space-y-2">{campaign.evidence.length ? campaign.evidence.map((item, index) => <div key={index} className="flex items-center justify-between gap-3 text-xs"><span className="text-slate-200">{item.indicator}</span><span className="text-[10px] text-slate-500">{linked.find((report) => report.id === item.report_id)?.title ?? "Linked report"}</span></div>) : <p className="text-xs text-slate-500">{campaign.simulated ? "Seed relationships are illustrative, not database evidence." : "No evidence rows are recorded for this campaign yet."}</p>}</div>
         </div>
       </div>
       <p className="mt-4 text-[10px] leading-5 text-slate-500">Only stored report links and evidence records are shown here. Sensitive indicator values are not exposed in this investigation view.</p>
