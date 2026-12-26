@@ -38,6 +38,7 @@ This is the active engineering checklist. A task is not marked complete merely b
 - [x] Add Supabase Auth email magic-link sign-in and explicit analyst role checks.
 - [ ] Apply analyst schema changes and provision the first admin in the dedicated Signal Supabase project.
 - [ ] Verify 401/403 authorization, review actions, audit writes, and rollback behavior against Supabase.
+- [x] Keep dismissed investigations accessible by direct URL for audit review while excluding them from the active campaign list.
 - [x] Mark analyst report and audit-history API responses private/no-store to prevent caching.
 - [ ] Add report-level moderation actions and request-more-evidence workflow.
 - [x] Add an analyst-only source report view with raw submission and extracted indicators.
