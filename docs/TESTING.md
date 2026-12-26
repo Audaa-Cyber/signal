@@ -55,6 +55,7 @@ Run `npm test`. The current suite covers URL/domain normalization, phone normali
 - Authenticated non-analysts cannot read raw report details.
 - Approved analysts can view source report content and extracted indicators.
 - Phone and payment values are masked by default in the analyst report view.
+- Private report and audit-history responses include `Cache-Control: private, no-store` and are not cached by the browser.
 - The application role cannot update or delete existing audit events.
 
 ## Privacy and authorization cases
