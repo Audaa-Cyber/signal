@@ -4,6 +4,15 @@ Notable project changes are recorded here. This is a human-readable summary; Git
 
 ## Unreleased
 
+- Added analyst-only report review, request-evidence, and dismissal actions backed by an atomic report-status/audit-event transaction.
+- Added private report moderation history and an analyst-facing report audit timeline.
+- Added a combined campaign investigation timeline for evidence provenance and analyst decisions.
+- Added conservative redaction for email addresses, phone-like values, credential assignments, and sensitive URL query parameters in public campaign summaries.
+- Added a service-role-only cleanup function for expired rate-limit rows; scheduling remains an operations task.
+- Added the follow-on SQL migration for report moderation and rate-limit retention. It must be applied after the base schema.
+
+
+
 - Corrected campaign shared-indicator displays to use recorded evidence references only, avoiding unrelated indicators being presented as shared.
 
 - Kept dismissed campaign investigation pages accessible by direct URL so analysts can inspect their audit history; dismissed campaigns remain absent from the active list.
