@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { extractIntelligence } from "@/lib/intelligence";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { logOperationalEvent } from "@/lib/logger";
+import { validateReportPayload } from "@/lib/report-validation";
 
 export const runtime = "nodejs";
 
@@ -73,16 +74,11 @@ export async function POST(request: NextRequest) {
   if (!parsedBody.payload) {
     return NextResponse.json({ error: parsedBody.error ?? "Invalid JSON body." }, { status: parsedBody.status ?? 400 });
   }
-  const payload = parsedBody.payload;
-
-  const content = typeof payload.content === "string" ? payload.content.trim() : "";
-  if (content.length < 20 || content.length > 12_000) return NextResponse.json({ error: "Report text must be between 20 and 12,000 characters." }, { status: 400 });
-  const suppliedUrl = typeof payload.url === "string" ? payload.url.trim() : "";
-  if (suppliedUrl && !/^https?:\/\//i.test(suppliedUrl)) return NextResponse.json({ error: "URL must start with http:// or https://." }, { status: 400 });
-  if (suppliedUrl.length > 2048) return NextResponse.json({ error: "URL is too long." }, { status: 400 });
-  const submittedType = typeof payload.kind === "string" && payload.kind.trim()
-    ? payload.kind.trim().slice(0, 80)
-    : "Suspicious activity";
+  const validation = validateReportPayload(parsedBody.payload);
+  if (!validation.ok) {
+    return NextResponse.json({ error: validation.error }, { status: validation.status });
+  }
+  const { content, suppliedUrl, submittedType } = validation.value;
 
   try {
     const extracted = await extractIntelligence([content, suppliedUrl].filter(Boolean).join("\n"));
