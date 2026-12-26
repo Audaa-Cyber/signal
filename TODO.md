@@ -30,8 +30,12 @@ This is the active engineering checklist. A task is not marked complete merely b
 
 ## Investigation and moderation
 
-- [ ] Add analyst review actions: confirm, dismiss, request more evidence.
-- [ ] Add append-only audit events for campaign and report status changes.
+- [x] Add analyst-only campaign review actions: start review, confirm, dismiss.
+- [x] Add append-only campaign audit events with actor, previous/new state, note, and timestamp.
+- [x] Add Supabase Auth email magic-link sign-in and explicit analyst role checks.
+- [ ] Apply analyst schema changes and provision the first admin in the dedicated Signal Supabase project.
+- [ ] Verify 401/403 authorization, review actions, audit writes, and rollback behavior against Supabase.
+- [ ] Add report-level moderation actions and request-more-evidence workflow.
 - [ ] Show the exact evidence supporting each possible campaign link.
 - [ ] Add safe redaction for names, credentials, phone numbers, and payment details in public summaries.
 - [ ] Add campaign status and evidence provenance to the investigation timeline.
@@ -50,7 +54,8 @@ This is the active engineering checklist. A task is not marked complete merely b
 - [x] Replace process-local throttling with a database-backed shared rate limit.
 - [ ] Add bot detection, abuse monitoring, trusted-proxy verification, and edge-level quotas.
 - [x] Configure GitHub Actions to run typecheck, lint, and build.
-- [ ] Get a green CI run on the latest commit.
+- [x] Get a green CI run for the application baseline (GitHub Actions run #73).
+- [ ] Get a green CI run on the latest analyst workflow commit.
 - [ ] Commit package-lock.json and switch CI to npm ci with dependency caching.
 - [ ] Run local typecheck, lint, and production build.
 - [ ] Deploy and verify the full report-to-investigation flow.
