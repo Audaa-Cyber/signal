@@ -1,0 +1,75 @@
+# Signal project journal
+
+## Project identity
+
+**Signal** is a community-powered cyber threat intelligence platform.
+
+**Tagline:** See the pattern. Stop the spread.
+
+**Track:** AI + Cybersecurity.
+
+The product connects independent reports of suspicious activity into possible coordinated scam campaigns using observable evidence.
+
+## Product principles
+
+- Connect reports, not just classify individual messages.
+- Use exact observable indicators as the first correlation signal.
+- Similar wording alone must not create campaign links.
+- Treat automated relationships as hypotheses until human review.
+- Never infer attacker identity from weak evidence.
+- Keep raw report content and reporter-identifying information private by default.
+- Never fetch arbitrary submitted URLs from the app server.
+- Clearly label simulated demo data.
+
+## Project history
+
+### Foundation
+
+Built the Next.js, TypeScript, Tailwind, and Supabase foundation with dashboard, report submission, campaign list/detail, and feed surfaces. Added deterministic extraction with optional OpenAI-compatible enrichment, exact-indicator correlation, and evidence records.
+
+### Live intelligence
+
+Moved dashboard metrics, campaign lists, campaign details, and feed views toward server-side Supabase read models. Removed placeholder operational metrics and fabricated relationship diagrams. Added explicit simulated-data labels and masked sensitive indicator values in campaign views.
+
+### Secure ingestion
+
+Replaced the in-memory request limiter with a database-backed atomic rate-limit RPC. The API sends an HMAC digest of the client IP to Supabase rather than storing the raw IP. The matching SQL schema is committed, but still needs to be applied and verified against the actual Supabase project.
+
+## Current status
+
+- [x] Initial product and application foundation.
+- [x] Database-backed read models.
+- [x] Explicit evidence-based campaign relationship display.
+- [x] Database-backed rate-limit implementation committed.
+- [ ] Apply and verify the rate-limit SQL in Supabase.
+- [ ] Add automated tests and run local typecheck, lint, and build.
+- [ ] Make report creation and campaign correlation transactional.
+- [ ] Build analyst review and audit history.
+- [ ] Improve extraction quality with labelled evaluation data.
+- [ ] Complete production security and deployment verification.
+
+## Current next steps
+
+1. Apply the rate-limit SQL migration and test the five-per-minute behavior.
+2. Add automated tests for request validation and throttling.
+3. Move the entire report-to-correlation write path into a transaction.
+4. Add analyst review and audit history.
+5. Improve indicator extraction and evaluate correlation quality.
+
+## Session log template
+
+### Date
+
+### Goal
+
+### Changes made
+
+### Decisions
+
+### Commits
+
+### Verification performed
+
+### Known issues
+
+### Next steps
