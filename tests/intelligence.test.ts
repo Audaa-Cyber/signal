@@ -92,3 +92,10 @@ test("international phone extraction accepts valid long numbers and rejects shor
   assert.ok(result.indicators.some((item) => item.type === "phone" && item.normalized_value === "442079460958"));
   assert.ok(!result.indicators.some((item) => item.type === "phone" && item.normalized_value === "1234567"));
 });
+
+
+test("rejects malformed host labels instead of extracting a valid-looking suffix", () => {
+  const result = extractIndicators("Open https://-bad-.example/login and https://good.example/path");
+  assert.ok(!result.indicators.some((item) => item.type === "domain" && item.normalized_value === "bad-.example"));
+  assert.ok(result.indicators.some((item) => item.type === "domain" && item.normalized_value === "good.example"));
+});
