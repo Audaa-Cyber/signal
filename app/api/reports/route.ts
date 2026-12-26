@@ -2,6 +2,7 @@ import { createHmac } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { extractIntelligence } from "@/lib/intelligence";
 import { getSupabaseAdmin } from "@/lib/supabase";
+import { logOperationalEvent } from "@/lib/logger";
 
 export const runtime = "nodejs";
 
@@ -42,7 +43,10 @@ export async function POST(request: NextRequest) {
   const clientIp = forwarded || request.headers.get("x-real-ip")?.trim() || "unknown";
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const hmacSecret = process.env.RATE_LIMIT_HMAC_SECRET;
-  if (!serviceKey || !hmacSecret) return NextResponse.json({ error: "Report submission is temporarily unavailable." }, { status: 503 });
+  if (!serviceKey || !hmacSecret) {
+    logOperationalEvent("report_submission_unavailable", "warn", { code: "missing_server_secret", status: 503 });
+    return NextResponse.json({ error: "Report submission is temporarily unavailable." }, { status: 503 });
+  }
 
   let supabase: ReturnType<typeof getSupabaseAdmin>;
   let withinLimit: boolean | null = null;
@@ -55,10 +59,12 @@ export async function POST(request: NextRequest) {
       p_window_seconds: 60
     });
     if (rateLimitError) {
+      logOperationalEvent("report_rate_limit_unavailable", "error", { code: "rate_limit_rpc_error", status: 503 });
       return NextResponse.json({ error: "Report submission is temporarily unavailable." }, { status: 503 });
     }
     withinLimit = data;
   } catch {
+    logOperationalEvent("report_rate_limit_unavailable", "error", { code: "rate_limit_connection_error", status: 503 });
     return NextResponse.json({ error: "Report submission is temporarily unavailable." }, { status: 503 });
   }
   if (!withinLimit) return NextResponse.json({ error: "Too many submissions. Try again in a minute." }, { status: 429 });
@@ -112,6 +118,7 @@ export async function POST(request: NextRequest) {
       correlation: result.correlation
     }, { status: 201 });
   } catch (error) {
+    logOperationalEvent("report_ingestion_failed", "error", { code: "ingest_rpc_or_extraction_error", status: 500 });
     const message = error instanceof Error ? error.message : "Unable to save report.";
     const status = message.includes("not configured") ? 503 : 500;
     return NextResponse.json({ error: status === 503 ? message : "Report could not be saved. Check the server configuration." }, { status });
