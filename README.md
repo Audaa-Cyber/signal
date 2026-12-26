@@ -30,7 +30,7 @@ The registry configuration is already in `components.json`, including the Bearer
 2. Run `supabase/schema.sql` in the SQL editor.
 3. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`.
 4. Set a strong `RATE_LIMIT_HMAC_SECRET` separately from the service-role key (generate one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`).
-5. For an existing project, apply `supabase/schema.sql`, then apply migrations in `supabase/migrations/ (CLI-generated)` in filename order before deploying.
+5. For an existing project, apply the base schema, then generate a tracked migration with `supabase migration new report_moderation_and_retention` and copy in the reviewed SQL from `supabase/patches/report_moderation_and_retention.sql` before applying it.
 6. Never expose the service role key or HMAC secret in a `NEXT_PUBLIC_*` variable.
 
 ## AI extraction
@@ -46,12 +46,12 @@ Set `AI_API_KEY`, `AI_BASE_URL` and `AI_MODEL` to use an OpenAI-compatible chat 
 - Campaign and report moderation use analyst-only APIs and append-only transactional audit events. The private report viewer supports review, request-more-evidence, and dismissal actions.
 - Public campaign summaries pass through conservative redaction. This is a safeguard, not a guarantee; review summaries before publication.
 - A service-role-only cleanup function removes expired rate-limit rows. Schedule it daily using the target platform's scheduler.
-- SQL patchs, live authorization, throttling, transaction rollback, and browser end-to-end flows still require verification against the dedicated Signal Supabase project.
+- SQL patches, live authorization, throttling, transaction rollback, and browser end-to-end flows still require verification against the dedicated Signal Supabase project.
 
 ## Analyst moderation and retention
 
 - `POST /api/reports/:id` supports analyst-only `review`, `request_evidence`, and `dismiss` actions. Request-evidence actions require a note and are recorded for analysts; Signal does not currently send a message to the anonymous reporter.
-- Apply `supabase/patches/report_moderation_and_retention.sql` after the base schema (and after generating the corresponding Supabase CLI migration locally). The migration extends audit events to report records and adds `review_report` plus `cleanup_report_rate_limits`.
+- Apply `supabase/patches/report_moderation_and_retention.sql` after the base schema (and after generating the corresponding Supabase CLI migration locally). The patch extends audit events to report records and adds `review_report` plus `cleanup_report_rate_limits`.
 - Schedule `select public.cleanup_report_rate_limits(interval '2 days');` daily. The function rejects retention intervals outside one hour to 90 days.
 
 ## Trust and safety
