@@ -2,7 +2,7 @@ export type Indicator = { type: "domain" | "handle" | "phone" | "payment" | "bra
 export type ExtractedIntelligence = { category: string; indicators: Indicator[]; tactics: string[]; summary: string };
 
 const patterns: Array<{ type: Indicator["type"]; regex: RegExp }> = [
-  { type: "domain", regex: /(?:https?:\/\/)?(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[\w./?=&%-]*)?/gi },
+  { type: "domain", regex: /(?<![a-z0-9-])(?:https?:\/\/)?(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[\w./?=&%-]*)?/gi },
   { type: "handle", regex: /(?<![a-z0-9._%+-])@[a-z0-9_]{3,}/gi },
   { type: "phone", regex: /(?:\+?\d[\d ()-]{7,}\d)/g },
 ];
