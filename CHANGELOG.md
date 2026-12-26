@@ -8,7 +8,7 @@ Notable project changes are recorded here. This is a human-readable summary; Git
 
 
 
-- Added explicit `extracted`, `confirmed`, and `rejected` indicator states with analyst-only confirm/reject actions and append-only audit events.
+- Added explicit `extracted`, `confirmed`, and `rejected` indicator states with analyst-only confirm/reject actions and append-only audit events. Public campaign views hide rejected indicator values.
 - Added indicator verification history to the private analyst report timeline.
 
 
