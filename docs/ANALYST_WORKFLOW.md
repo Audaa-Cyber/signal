@@ -61,6 +61,12 @@ The campaign investigation page loads audit history only through an endpoint tha
 
 Campaign investigations link to a private report evidence page at `/reports/:id`. The page fetches raw report content, submitted URL, and extracted indicators only after the browser session is validated by the report API and the user has an explicit analyst/admin role. Phone and payment indicators are masked by default with an analyst-controlled reveal toggle. Submitted URLs are displayed as text and are not fetched by Signal. Simulated reports are not linked to the live evidence endpoint.
 
+## Indicator verification
+
+Every extracted indicator begins with status `extracted`. In the private report evidence view, an approved analyst can confirm or reject each indicator and add an optional note. The database records the reviewer, timestamp, previous/new status, and note in the append-only audit history. These states distinguish machine extraction from analyst-verified evidence; a confirmed indicator still does not establish attacker identity or campaign attribution.
+
+The API endpoint is `POST /api/indicators/:id/review` with `confirm_indicator` or `reject_indicator`. It uses the same Supabase Auth and analyst-role checks as report/campaign moderation.
+
 ## Report review actions
 
 On `/reports/:id`, approved analysts can start a review, request additional evidence, or dismiss a report. A request-evidence action requires a note of at least five characters. This is an internal analyst record only: Signal does not currently have reporter accounts or a messaging channel, so it does not send the request to the original anonymous reporter. Dismissed reports are read-only. Report actions and notes appear in the private report audit timeline.
