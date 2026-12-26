@@ -134,3 +134,106 @@ revoke all on function public.cleanup_report_rate_limits(interval)
   from public, anon, authenticated;
 grant execute on function public.cleanup_report_rate_limits(interval)
   to service_role;
+
+
+-- Exact duplicate suppression. This compares normalized report text plus submitted
+-- type and URL; wording similarity is never used. The digest is transient and is
+-- not stored. A transaction advisory lock serializes concurrent exact duplicates.
+create index if not exists reports_content_fingerprint_idx
+  on public.reports (
+    md5(lower(regexp_replace(btrim(content), '[[:space:]]+', ' ', 'g')))
+  )
+  where is_simulated = false;
+
+create or replace function public.ingest_report_deduplicated(
+  p_content text,
+  p_category text,
+  p_submitted_type text,
+  p_submitted_url text,
+  p_indicators jsonb
+)
+returns jsonb
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  normalized_content text;
+  fingerprint text;
+  existing_report_id uuid;
+  existing_created_at timestamptz;
+begin
+  if p_content is null or length(btrim(p_content)) < 20 or length(p_content) > 12000 then
+    raise exception 'Invalid report content';
+  end if;
+  if coalesce(p_category, '') = '' or length(p_category) > 80 then
+    raise exception 'Invalid report category';
+  end if;
+  if coalesce(p_submitted_type, '') = '' or length(p_submitted_type) > 80 then
+    raise exception 'Invalid submitted type';
+  end if;
+  if p_submitted_url is not null and length(p_submitted_url) > 2048 then
+    raise exception 'Submitted URL is too long';
+  end if;
+  if coalesce(jsonb_typeof(p_indicators), '') <> 'array'
+    or jsonb_array_length(p_indicators) > 40 then
+    raise exception 'Invalid indicators payload';
+  end if;
+  if exists (
+    select 1
+    from jsonb_array_elements(p_indicators) as entry(value)
+    where coalesce(entry.value->>'type', '') not in ('domain', 'handle', 'phone', 'payment', 'brand')
+      or coalesce(entry.value->>'value', '') = ''
+      or length(entry.value->>'value') > 300
+      or coalesce(entry.value->>'normalized_value', '') = ''
+      or length(entry.value->>'normalized_value') > 300
+  ) then
+    raise exception 'Invalid indicator';
+  end if;
+
+  normalized_content := lower(regexp_replace(btrim(p_content), '[[:space:]]+', ' ', 'g'));
+  fingerprint := md5(
+    normalized_content || E'\n' ||
+    lower(btrim(p_submitted_type)) || E'\n' ||
+    lower(btrim(coalesce(p_submitted_url, '')))
+  );
+
+  perform pg_advisory_xact_lock(hashtextextended('report-duplicate:' || fingerprint, 0));
+
+  select id, created_at
+    into existing_report_id, existing_created_at
+  from public.reports
+  where is_simulated = false
+    and md5(lower(regexp_replace(btrim(content), '[[:space:]]+', ' ', 'g'))) = md5(normalized_content)
+    and lower(regexp_replace(btrim(content), '[[:space:]]+', ' ', 'g')) = normalized_content
+    and lower(btrim(submitted_type)) = lower(btrim(p_submitted_type))
+    and lower(btrim(coalesce(submitted_url, ''))) = lower(btrim(coalesce(p_submitted_url, '')))
+  order by created_at desc
+  limit 1;
+
+  if existing_report_id is not null then
+    return jsonb_build_object(
+      'reportId', existing_report_id,
+      'createdAt', existing_created_at,
+      'duplicate', true,
+      'correlation', jsonb_build_object(
+        'status', 'duplicate',
+        'note', 'An exact matching submission already exists. The report was not inserted again.'
+      )
+    );
+  end if;
+
+  return public.ingest_report(
+    p_content,
+    p_category,
+    p_submitted_type,
+    p_submitted_url,
+    p_indicators
+  );
+end;
+$$;
+
+revoke all on function public.ingest_report_deduplicated(text, text, text, text, jsonb)
+  from public, anon, authenticated;
+grant execute on function public.ingest_report_deduplicated(text, text, text, text, jsonb)
+  to service_role;
