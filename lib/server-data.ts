@@ -120,8 +120,8 @@ export async function getCampaignDetail(id: string) {
   if (linksError) throw new Error("Could not load campaign report links.");
   const reportIds = (links ?? []).map((item) => item.report_id);
   const [{ data: indicators, error: indicatorError }, { data: evidence, error: evidenceError }, { data: reportRows, error: reportsError }] = await Promise.all([
-    reportIds.length ? supabase.from("indicators").select("report_id,type,value").in("report_id", reportIds) : Promise.resolve({ data: [], error: null }),
-    supabase.from("report_evidence").select("report_id,evidence_type,explanation,created_at").eq("campaign_id", id).order("created_at", { ascending: false }),
+    reportIds.length ? supabase.from("indicators").select("id,report_id,type,value").in("report_id", reportIds) : Promise.resolve({ data: [], error: null }),
+    supabase.from("report_evidence").select("report_id,indicator_id,evidence_type,explanation,created_at").eq("campaign_id", id).order("created_at", { ascending: false }),
     reportIds.length ? supabase.from("reports").select("id,category,submitted_type,status,is_simulated,created_at").in("id", reportIds).order("created_at", { ascending: false }) : Promise.resolve({ data: [], error: null }),
   ]);
   if (indicatorError || evidenceError || reportsError) throw new Error("Could not load complete campaign evidence.");
