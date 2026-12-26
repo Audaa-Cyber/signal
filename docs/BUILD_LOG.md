@@ -79,7 +79,7 @@ This file records implementation milestones. Git commit history remains the cano
 - Added a CI dependency audit summary after npm install.
 - The first audit reported one moderate Next.js issue and one high-severity transitive PostCSS issue.
 - Updated Next.js and eslint-config-next to 15.5.31 and added a PostCSS 8.5.35 override, avoiding an unreviewed major-version migration.
-- The patched dependency audit and CI result are pending.
+- GitHub Actions run #141 passed typecheck, lint, tests, and production build. `npm audit` reported zero vulnerabilities after the patch.
 
 ## Verification notes
 
