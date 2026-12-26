@@ -28,6 +28,17 @@ function normalize(type: Indicator["type"], value: string) {
   return clean;
 }
 
+export function hasSourceEvidence(type: Indicator["type"], value: string, source: string) {
+  const normalized = normalize(type, value);
+  const token = normalized.replace(/[^a-z0-9]/g, "");
+  if (normalized.length <= 2 || !token) return false;
+  if (type === "handle") {
+    const handles = source.toLowerCase().match(/(?<![a-z0-9._%+-])@[a-z0-9_]{3,}/g) ?? [];
+    return handles.includes(normalized);
+  }
+  return source.toLowerCase().replace(/[^a-z0-9]/g, "").includes(token);
+}
+
 export function extractIndicators(text: string): ExtractedIntelligence {
   const indicators: Indicator[] = [];
   for (const { type, regex } of patterns) {
@@ -82,14 +93,12 @@ export async function extractIntelligence(text: string): Promise<ExtractedIntell
     const raw = JSON.parse(payload.choices?.[0]?.message?.content ?? "{}");
     const allowed = new Set(["domain", "handle", "phone", "payment", "brand"]);
     const allowedCategories = new Set(["Recruitment scam", "Investment fraud", "Phishing", "Impersonation", "Payment fraud", "Suspicious activity"]);
-    const normalizedSource = text.toLowerCase().replace(/[^a-z0-9]/g, "");
     const indicators: Indicator[] = Array.isArray(raw.indicators) ? raw.indicators.flatMap((item: {type?:string;value?:string}) => {
       if (!item || !allowed.has(item.type ?? "") || typeof item.value !== "string") return [];
       const type = item.type as Indicator["type"];
       const value = item.value.trim().slice(0, 300);
       const normalized_value = normalize(type, value);
-      const evidenceToken = normalized_value.replace(/[^a-z0-9]/g, "");
-      if (normalized_value.length <= 2 || !evidenceToken || !normalizedSource.includes(evidenceToken)) return [];
+      if (!hasSourceEvidence(type, value, text)) return [];
       return [{ type, value, normalized_value }];
     }).filter((item: Indicator, index: number, all: Indicator[]) => all.findIndex((other) => other.type === item.type && other.normalized_value === item.normalized_value) === index).slice(0, 40) : [];
     const mergedIndicators = [...indicators, ...deterministic.indicators].filter((item, index, all) =>
