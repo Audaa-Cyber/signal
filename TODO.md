@@ -26,7 +26,7 @@ This is the active engineering checklist. A task is not marked complete merely b
 ## Intelligence quality
 
 - [x] Add an initial labelled evaluation dataset for domains, handles, international phone values, payment identifiers, and brands; broaden it with real-world examples before calibration.
-- [x] Add source-evidence validation tests for AI-extracted indicators (domain and handle cases).
+- [x] Add source-evidence validation tests for AI-extracted domains, handles, payment IDs, and brands with exact-token boundaries.
 - [x] Tighten URL/domain parsing against malformed host labels and partial suffix false positives; continue expanding the labelled corpus.
 - [x] Add initial regression tests for URL domains, phone numbers, handles, and preliminary classifications.
 - [ ] Expand normalization tests to payment identifiers, brands, international edge cases, and false positives.
