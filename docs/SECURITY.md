@@ -14,12 +14,14 @@ This document distinguishes implemented safeguards from work that is still requi
 - Report throttling uses an atomic database counter keyed by an HMAC digest rather than a stored raw IP address.
 - The rate-limit RPC uses SECURITY INVOKER, has a fixed empty search path, and is executable only by the Supabase service role.
 - The rate-limit table explicitly revokes access from anon and authenticated and grants table access to service_role.
+- Application tables revoke access from anon and authenticated and grant required CRUD privileges to service_role.
+- Report creation, indicator writes, campaign linking, and evidence creation are grouped in one SECURITY INVOKER transaction.
 
 ## Required before production
 
 - Apply and verify the latest SQL schema in the actual Supabase project.
 - Test the rate limit under concurrent requests and across server instances.
-- Move the full report/correlation workflow into one database transaction.
+- Apply and integration-test the transactional report/correlation function.
 - Add request body size enforcement at the edge/runtime, not only after JSON parsing.
 - Add abuse monitoring, alerting, and a durable cleanup policy for rate-limit records.
 - Add safe redaction before any report-derived text is shown publicly.
