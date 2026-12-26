@@ -60,3 +60,14 @@ This is the decision record. New decisions should include context, the chosen ap
 **Concurrency:** Acquire transaction-level advisory locks in stable indicator order before matching, reducing the chance that concurrent reports with shared indicators create duplicate campaigns.
 
 **Consequence:** The database schema must be applied before the API can use the new RPC. Rollback and concurrency behavior still require integration tests.
+
+
+## D-008: Analyst-only moderation with append-only audit
+
+**Decision:** Campaign review actions require a valid Supabase Auth access token and an explicit analyst/admin role record. The database function checks the role again and writes the campaign status change and audit event in one transaction.
+
+**Reason:** Authentication alone must not grant moderation privileges, and moderation decisions need traceability.
+
+**Audit controls:** The application service role can select and insert audit events but is not granted update, delete, or truncate privileges. Demo campaigns and dismissed campaigns cannot be moderated through this workflow.
+
+**Consequence:** The analyst schema must be applied and the first admin must be provisioned through a trusted SQL session. Live authorization and rollback tests remain required.
