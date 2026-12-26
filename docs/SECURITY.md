@@ -12,7 +12,8 @@ This document distinguishes implemented safeguards from work that is still requi
 - Public/server-rendered read models omit raw report content.
 - Phone and payment identifiers are masked in campaign summaries.
 - Report throttling uses an atomic database counter keyed by an HMAC digest rather than a stored raw IP address.
-- The rate-limit RPC is restricted to the Supabase service role.
+- The rate-limit RPC uses SECURITY INVOKER, has a fixed empty search path, and is executable only by the Supabase service role.
+- The rate-limit table explicitly revokes access from anon and authenticated and grants table access to service_role.
 
 ## Required before production
 
