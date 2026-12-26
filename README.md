@@ -13,7 +13,7 @@ Signal is an AI-assisted community cyber threat intelligence platform. It turns 
 
 ## Run locally
 ```bash
-npm install
+npm ci
 cp .env.example .env.local
 npm run dev
 ```
