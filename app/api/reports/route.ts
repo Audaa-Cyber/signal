@@ -1,4 +1,5 @@
 import { createHmac } from "node:crypto";
+import { isIP } from "node:net";
 import { NextRequest, NextResponse } from "next/server";
 import { extractIntelligence } from "@/lib/intelligence";
 import { getSupabaseAdmin } from "@/lib/supabase";
@@ -40,12 +41,18 @@ async function readBoundedJson(request: NextRequest): Promise<{ payload?: Report
 }
 
 export async function POST(request: NextRequest) {
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const clientIp = forwarded || request.headers.get("x-real-ip")?.trim() || "unknown";
+  const trustedHeader = process.env.TRUSTED_CLIENT_IP_HEADER?.trim().toLowerCase() ?? "";
+  const headerNameIsValid = /^[a-z0-9-]+$/.test(trustedHeader);
+  const rawClientIp = headerNameIsValid ? request.headers.get(trustedHeader)?.trim() ?? "" : "";
+  const clientIp = rawClientIp && isIP(rawClientIp) ? rawClientIp
+    : process.env.NODE_ENV !== "production" && !rawClientIp ? "127.0.0.1" : "";
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const hmacSecret = process.env.RATE_LIMIT_HMAC_SECRET;
-  if (!serviceKey || !hmacSecret) {
-    logOperationalEvent("report_submission_unavailable", "warn", { code: "missing_server_secret", status: 503 });
+  if (!serviceKey || !hmacSecret || !clientIp) {
+    logOperationalEvent("report_submission_unavailable", "warn", {
+      code: !serviceKey || !hmacSecret ? "missing_server_secret" : "trusted_client_ip_unavailable",
+      status: 503,
+    });
     return NextResponse.json({ error: "Report submission is temporarily unavailable." }, { status: 503 });
   }
 
