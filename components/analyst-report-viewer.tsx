@@ -16,8 +16,8 @@ type ReportDetail = {
   is_simulated: boolean;
   created_at: string;
 };
-type ReportIndicator = { id: string; type: string; value: string; normalized_value: string };
-type ReportAuditEvent = { id: string; action: string; note: string | null; created_at: string; previous_state: Record<string, unknown>; new_state: Record<string, unknown> };
+type ReportIndicator = { id: string; type: string; value: string; normalized_value: string; verification_status: "extracted" | "confirmed" | "rejected"; verified_at: string | null };
+type ReportAuditEvent = { id: string; action: string; entity_type: string; note: string | null; created_at: string; previous_state: Record<string, unknown>; new_state: Record<string, unknown> };
 
 export function AnalystReportViewer({ reportId }: { reportId: string }) {
   const [session, setSession] = useState<Session | null>(null);
@@ -30,6 +30,9 @@ export function AnalystReportViewer({ reportId }: { reportId: string }) {
   const [reviewNote, setReviewNote] = useState("");
   const [reviewBusy, setReviewBusy] = useState(false);
   const [reviewMessage, setReviewMessage] = useState("");
+  const [indicatorNote, setIndicatorNote] = useState("");
+  const [indicatorBusyId, setIndicatorBusyId] = useState<string | null>(null);
+  const [indicatorMessage, setIndicatorMessage] = useState("");
   const [showSensitive, setShowSensitive] = useState(false);
   const [error, setError] = useState("");
 
@@ -118,6 +121,36 @@ export function AnalystReportViewer({ reportId }: { reportId: string }) {
     }
   }
 
+  async function reviewIndicator(indicatorId: string, action: "confirm_indicator" | "reject_indicator") {
+    if (!session?.access_token || indicatorBusyId || report?.is_simulated) return;
+    setIndicatorBusyId(indicatorId);
+    setIndicatorMessage("");
+    try {
+      const response = await fetch("/api/indicators/" + indicatorId + "/review", {
+        method: "POST",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
+        body: JSON.stringify({ action, note: indicatorNote }),
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error ?? "Indicator review could not be saved.");
+      const refreshed = await fetch("/api/reports/" + reportId, {
+        cache: "no-store",
+        headers: { Authorization: "Bearer " + session.access_token },
+      });
+      const latest = await refreshed.json();
+      if (!refreshed.ok) throw new Error(latest.error ?? "Updated indicator status could not be loaded.");
+      setIndicators(latest.indicators ?? []);
+      setAuditEvents(latest.auditEvents ?? []);
+      setIndicatorNote("");
+      setIndicatorMessage(action === "confirm_indicator" ? "Indicator confirmed." : "Indicator marked as rejected.");
+    } catch (caught) {
+      setIndicatorMessage(caught instanceof Error ? caught.message : "Indicator review could not be saved.");
+    } finally {
+      setIndicatorBusyId(null);
+    }
+  }
+
   return <section className="space-y-5">
     {authLoading ? <div className="panel p-6 text-sm text-slate-500">Checking analyst session...</div>
       : !session ? <div className="panel p-6"><div className="mb-3 flex items-center gap-2 text-slate-200"><ShieldCheck size={16}/><h2 className="text-sm font-semibold">Restricted report evidence</h2></div><p className="text-xs leading-5 text-slate-500">The original submission and its indicators are visible only to approved analysts.</p><Link href="/analyst/login" className="mt-4 inline-flex rounded-lg border border-slate-200/15 px-3 py-2 text-xs text-slate-200 hover:bg-white/[.05]">Analyst sign in</Link></div>
@@ -149,7 +182,9 @@ export function AnalystReportViewer({ reportId }: { reportId: string }) {
         </div>
         <div className="panel p-5">
           <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-sm font-semibold">Extracted indicators</h2><p className="mt-1 text-[10px] text-slate-500">{indicators.length} indicators · extraction is unverified</p></div><button type="button" onClick={()=>setShowSensitive((value)=>!value)} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-[10px] text-slate-300 hover:bg-white/[.04]">{showSensitive ? <EyeOff size={12}/> : <Eye size={12}/>} {showSensitive ? "Mask sensitive values" : "Reveal sensitive values"}</button></div>
-          <div className="mt-4 space-y-2">{indicators.length ? indicators.map((item)=><div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/[.06] bg-white/[.02] px-3 py-2"><span className="text-[10px] uppercase tracking-wider text-slate-500">{item.type}</span><code className="break-all text-xs text-slate-200">{!showSensitive && (item.type === "phone" || item.type === "payment") ? "•••••" + item.value.slice(-3) : item.value}</code></div>) : <p className="text-xs text-slate-500">No indicators were extracted from this report.</p>}</div>
+          {!report.is_simulated && <div className="mt-4"><textarea value={indicatorNote} onChange={(event)=>setIndicatorNote(event.target.value)} maxLength={1000} rows={2} placeholder="Optional note for indicator verification..." className="w-full resize-y rounded-lg border border-white/[.08] bg-black/20 p-3 text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-slate-300/30"/></div>}
+          <div className="mt-4 space-y-2">{indicators.length ? indicators.map((item)=><div key={item.id} className="rounded-lg border border-white/[.06] bg-white/[.02] px-3 py-3"><div className="flex flex-wrap items-center justify-between gap-3"><span className="text-[10px] uppercase tracking-wider text-slate-500">{item.type}</span><span className={`rounded-md px-2 py-1 text-[9px] uppercase tracking-wider ${item.verification_status === "confirmed" ? "bg-emerald-300/10 text-emerald-200" : item.verification_status === "rejected" ? "bg-rose-300/10 text-rose-200" : "bg-white/[.06] text-slate-400"}`}>{item.verification_status ?? "extracted"}</span></div><code className="mt-2 block break-all text-xs text-slate-200">{!showSensitive && (item.type === "phone" || item.type === "payment") ? "•••••" + item.value.slice(-3) : item.value}</code>{!report.is_simulated && <div className="mt-3 flex flex-wrap gap-2"><button type="button" disabled={indicatorBusyId !== null} onClick={()=>reviewIndicator(item.id,"confirm_indicator")} className="rounded-md border border-white/10 px-2.5 py-1.5 text-[9px] text-slate-200 disabled:opacity-40">{indicatorBusyId === item.id ? "Saving..." : "Confirm"}</button><button type="button" disabled={indicatorBusyId !== null} onClick={()=>reviewIndicator(item.id,"reject_indicator")} className="rounded-md border border-rose-300/15 px-2.5 py-1.5 text-[9px] text-rose-200 disabled:opacity-40">Reject</button></div>}</div>) : <p className="text-xs text-slate-500">No indicators were extracted from this report.</p>}</div>
+          {indicatorMessage && <p role="status" className="mt-3 text-xs text-slate-400">{indicatorMessage}</p>}
         </div>
       </> : <div className="panel p-6 text-sm text-slate-500">No report data is available.</div>}
     {error && <p role="alert" className="rounded-lg border border-rose-300/15 bg-rose-300/[.05] p-3 text-xs text-rose-200">{error}</p>}
