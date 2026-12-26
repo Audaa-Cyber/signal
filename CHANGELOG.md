@@ -4,6 +4,10 @@ Notable project changes are recorded here. This is a human-readable summary; Git
 
 ## Unreleased
 
+- Added one transactional database function for report, indicator, campaign, and evidence writes.
+- Added advisory locks to reduce duplicate campaign creation from concurrent reports sharing exact indicators.
+- Updated report API validation and project documentation for transactional ingestion.
+
 - Added Supabase-backed atomic rate limiting for report submissions.
 - Added HMAC hashing of client IPs before rate-limit persistence.
 - Added rate-limit schema and service-role-only RPC permissions with SECURITY INVOKER and explicit table grants.
