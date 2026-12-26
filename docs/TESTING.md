@@ -2,7 +2,7 @@
 
 ## Current verification status
 
-No local typecheck, lint, production build, Supabase integration test, or browser end-to-end test has been recorded for the latest ingestion changes. Do not treat implementation as verified until these checks run.
+GitHub Actions run #73 passed dependency installation, typecheck, lint, and production build for the pre-moderation baseline. The analyst moderation changes are newer and require a fresh CI run. No local checks or live Supabase integration tests have been recorded. Do not treat implementation as verified until these checks run.
 
 ## Local checks
 
@@ -34,6 +34,19 @@ No local typecheck, lint, production build, Supabase integration test, or browse
 - Evidence records point to the current report and the matching indicator.
 - Force a failure during campaign/evidence insertion and verify the report and indicators are rolled back.
 - Submit concurrent reports with a shared exact indicator and verify they do not create duplicate campaign clusters.
+
+## Analyst moderation cases
+
+- Anonymous review API requests receive HTTP 401.
+- Invalid or expired Supabase access tokens receive HTTP 401.
+- Authenticated users without an analyst profile receive HTTP 403.
+- An analyst can move a live campaign to under review, confirm it, or dismiss it.
+- Demo campaigns cannot be moderated.
+- Dismissed campaigns cannot be changed through the review API.
+- Every successful action creates an audit event with actor, previous/new state, note, and timestamp.
+- A forced audit insert failure rolls back the campaign status update.
+- Anonymous users cannot read audit events or analyst profiles.
+- The application role cannot update or delete existing audit events.
 
 ## Privacy and authorization cases
 
