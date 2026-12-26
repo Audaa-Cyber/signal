@@ -73,6 +73,8 @@ GitHub Actions run #178 passed dependency installation, the now-blocking npm aud
 
 Corrected campaign read models so the shared-indicator list is built from `report_evidence.indicator_id` references only. The investigation now shows the exact masked indicator supporting each stored evidence relationship instead of treating every indicator in a linked report as shared. CI caught a missing selected-field issue during the first pass; the read query was corrected and the follow-up typecheck, lint, tests, and production build passed in GitHub Actions run #194.
 
+The subsequent GitHub Actions run #199 also passed the blocking dependency audit, typecheck, lint, test suite, and production build on the updated repository state.
+
 ## Current status
 
 - [x] Initial product and application foundation.
