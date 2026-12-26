@@ -1,0 +1,78 @@
+# Analyst review workflow
+
+## Purpose
+
+Signal's automated campaign matches are hypotheses. An approved analyst can move a campaign into review, confirm a finding, or dismiss it. Every decision is written to an append-only audit table in the same database transaction as the campaign status change.
+
+## Authentication and authorization
+
+- Analysts sign in with a Supabase Auth email magic link at `/analyst/login`.
+- The browser uses only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+- The API validates the access token with Supabase Auth.
+- The API checks `analyst_profiles` for an explicitly assigned `analyst` or `admin` role.
+- A successful Supabase login alone does not grant analyst permissions.
+- The database review function checks the analyst profile again before changing a campaign.
+- Simulated campaigns cannot be moderated.
+
+## Provision the first analyst
+
+1. Configure Supabase Auth email sign-in.
+2. Add the deployed application URL and local development callback to the Supabase Auth redirect allowlist. The application redirects to `/campaigns` after sign-in.
+3. Sign in once using the analyst's email address.
+4. In the Signal Supabase SQL editor, assign the role to the matching Auth user:
+
+```sql
+insert into public.analyst_profiles (user_id, role)
+select id, 'admin'
+from auth.users
+where email = 'approved-analyst@example.com'
+on conflict (user_id)
+do update set role = excluded.role;
+```
+
+Replace the example address with the approved analyst email. Do not expose role assignment through a public API. Only a trusted administrator should run this SQL.
+
+Additional analysts should receive the `analyst` role. Reserve `admin` for people who manage analyst access.
+
+## Review actions
+
+| Action | Campaign state | Confidence label |
+| --- | --- | --- |
+| Start review | `under_review` | Under analyst review |
+| Confirm finding | `confirmed` | Analyst reviewed |
+| Dismiss campaign | `dismissed` | Dismissed |
+
+A dismissed campaign cannot be changed through this workflow. A separate, explicitly authorized appeal/reopen process would be required if that policy changes.
+
+## Audit history
+
+The `audit_events` table records:
+- Authenticated analyst user ID.
+- Campaign ID and action.
+- Previous and new campaign status/label.
+- Optional analyst note.
+- Timestamp.
+
+The review RPC updates the campaign and inserts the audit event in one transaction. If the audit insert fails, the status change rolls back. The application service role is granted select/insert but not update/delete/truncate on the audit table.
+
+The campaign investigation page loads audit history only through an endpoint that repeats the analyst token and role checks.
+
+## API
+
+- `POST /api/campaigns/:id/review`: authenticated campaign review action.
+- `GET /api/campaigns/:id/review`: authenticated audit history.
+
+Both endpoints require `Authorization: Bearer <supabase-access-token>`.
+
+## Deployment checklist
+
+- [ ] Apply the latest `supabase/schema.sql` to the dedicated Signal Supabase project.
+- [ ] Configure the public Supabase URL and anon key in the deployment environment.
+- [ ] Configure Supabase Auth email provider and redirect URLs.
+- [ ] Provision the first administrator through the SQL editor.
+- [ ] Verify anonymous requests receive HTTP 401.
+- [ ] Verify authenticated non-analysts receive HTTP 403.
+- [ ] Verify an analyst can review a live campaign.
+- [ ] Verify demo campaigns cannot be changed.
+- [ ] Verify dismissed campaigns cannot be reopened.
+- [ ] Verify every action creates an audit event and failed writes roll back.
