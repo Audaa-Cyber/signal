@@ -80,14 +80,19 @@ export async function getCampaigns(): Promise<PublicCampaign[]> {
   const { data: links, error: linksError } = await supabase.from("campaign_reports")
     .select("campaign_id,report_id,match_score").in("campaign_id", ids);
   if (linksError) throw new Error("Could not load campaign evidence links.");
-  const reportIds = [...new Set((links ?? []).map((item) => item.report_id))];
-  const { data: indicators, error: indicatorsError } = reportIds.length
-    ? await supabase.from("indicators").select("report_id,type,value").in("report_id", reportIds)
+  const { data: evidenceRows, error: evidenceError } = await supabase.from("report_evidence")
+    .select("campaign_id,indicator_id").in("campaign_id", ids).not("indicator_id", "is", null);
+  if (evidenceError) throw new Error("Could not load campaign evidence.");
+  const indicatorIds = [...new Set((evidenceRows ?? []).map((item) => item.indicator_id).filter((id): id is string => Boolean(id)))];
+  const { data: indicators, error: indicatorsError } = indicatorIds.length
+    ? await supabase.from("indicators").select("id,type,value").in("id", indicatorIds)
     : { data: [], error: null };
   if (indicatorsError) throw new Error("Could not load campaign indicators.");
   return rows.map((item) => {
     const linked = (links ?? []).filter((link) => link.campaign_id === item.id);
-    const values = (indicators ?? []).filter((indicator) => linked.some((link) => link.report_id === indicator.report_id));
+    const campaignEvidence = (evidenceRows ?? []).filter((evidence) => evidence.campaign_id === item.id);
+    const evidenceIds = new Set(campaignEvidence.map((evidence) => evidence.indicator_id));
+    const values = (indicators ?? []).filter((indicator) => evidenceIds.has(indicator.id));
     const unique = [...new Set(values.map((indicator) => displayIndicator(indicator.type, indicator.value)))];
     return {
       id: item.id, name: item.name, category: item.category,
@@ -120,13 +125,21 @@ export async function getCampaignDetail(id: string) {
     reportIds.length ? supabase.from("reports").select("id,category,submitted_type,status,is_simulated,created_at").in("id", reportIds).order("created_at", { ascending: false }) : Promise.resolve({ data: [], error: null }),
   ]);
   if (indicatorError || evidenceError || reportsError) throw new Error("Could not load complete campaign evidence.");
-  const uniqueIndicators = [...new Set((indicators ?? []).map((item) => displayIndicator(item.type, item.value)))];
+  const indicatorById = new Map((indicators ?? []).map((item) => [item.id, item]));
+  const evidenceWithIndicators = (evidence ?? []).map((item) => {
+    const indicator = item.indicator_id ? indicatorById.get(item.indicator_id) : null;
+    return {
+      ...item,
+      indicator: indicator ? displayIndicator(indicator.type, indicator.value) : "Exact " + item.evidence_type + " match",
+    };
+  });
+  const uniqueIndicators = [...new Set(evidenceWithIndicators.map((item) => item.indicator))];
   return {
     id: campaign.id, name: campaign.name, category: campaign.category,
     reports: reportIds.length, confidence: campaign.confidence_label,
     updated: relativeTime(campaign.updated_at), indicators: uniqueIndicators,
     simulated: campaign.is_simulated, status: campaign.status, summary: campaign.summary,
-    evidence: evidence ?? [],
+    evidence: evidenceWithIndicators,
     relatedReports: (reportRows ?? []).map((item) => ({
       id: item.id, title: titleFor(item.submitted_type, item.category),
       category: item.category, time: relativeTime(item.created_at),
