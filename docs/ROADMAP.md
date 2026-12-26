@@ -9,8 +9,8 @@ This roadmap is ordered by dependency and risk, not by visual feature appeal.
 - [ ] Add automated API and database tests.
 - [x] Move report, indicator, correlation, and evidence writes into one transaction.
 - [ ] Verify transaction rollback and advisory-lock behavior against the live database.
-- [ ] Add bounded request-body handling and structured operational errors.
-- [ ] Add rate-limit record retention.
+- [x] Add bounded request-body handling and controlled service-unavailable responses.
+- [x] Add a service-role-only rate-limit cleanup function; scheduling and live verification remain pending.
 
 ## Phase 2: trustworthy intelligence
 
@@ -27,9 +27,9 @@ This roadmap is ordered by dependency and risk, not by visual feature appeal.
 - [x] Add review, confirm, and dismiss campaign actions.
 - [x] Add append-only campaign audit history.
 - [ ] Apply and verify the moderation schema and API against the live database.
-- [ ] Add report-level review and request-evidence actions.
-- [ ] Add evidence inspection and timeline views.
-- [ ] Add safe redaction for public summaries.
+- [x] Implement report-level review, request-evidence, and dismissal actions with transactional audit writes.
+- [x] Add evidence inspection and campaign/report moderation timelines.
+- [x] Add conservative redaction for public campaign summaries; validate against a broader privacy corpus before production.
 
 ## Phase 4: community intelligence
 
