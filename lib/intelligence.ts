@@ -42,8 +42,9 @@ export function extractIndicators(text: string): ExtractedIntelligence {
 }
 
 export async function extractIntelligence(text: string): Promise<ExtractedIntelligence> {
+  const deterministic = extractIndicators(text);
   const apiKey = process.env.AI_API_KEY;
-  if (!apiKey) return extractIndicators(text);
+  if (!apiKey) return deterministic;
   const baseUrl = (process.env.AI_BASE_URL ?? "https://api.openai.com/v1").replace(/\/$/, "");
   try {
     const response = await fetch(baseUrl + "/chat/completions", {
@@ -59,7 +60,7 @@ export async function extractIntelligence(text: string): Promise<ExtractedIntell
         ]
       })
     });
-    if (!response.ok) return extractIndicators(text);
+    if (!response.ok) return deterministic;
     const payload = await response.json();
     const raw = JSON.parse(payload.choices?.[0]?.message?.content ?? "{}");
     const allowed = new Set(["domain", "handle", "phone", "payment", "brand"]);
@@ -70,13 +71,17 @@ export async function extractIntelligence(text: string): Promise<ExtractedIntell
       const normalized_value = normalize(type, value);
       return normalized_value.length > 2 ? [{ type, value, normalized_value }] : [];
     }).filter((item: Indicator, index: number, all: Indicator[]) => all.findIndex((other) => other.type === item.type && other.normalized_value === item.normalized_value) === index).slice(0, 40) : [];
+    const mergedIndicators = [...indicators, ...deterministic.indicators].filter((item, index, all) =>
+      all.findIndex((other) => other.type === item.type && other.normalized_value === item.normalized_value) === index
+    ).slice(0, 40);
+    const aiTactics = Array.isArray(raw.tactics) ? raw.tactics.filter((item: unknown): item is string => typeof item === "string").slice(0, 10) : [];
     return {
-      category: typeof raw.category === "string" ? raw.category.slice(0, 80) : "Suspicious activity",
-      indicators,
-      tactics: Array.isArray(raw.tactics) ? raw.tactics.filter((item: unknown): item is string => typeof item === "string").slice(0, 10) : [],
+      category: typeof raw.category === "string" ? raw.category.slice(0, 80) : deterministic.category,
+      indicators: mergedIndicators,
+      tactics: [...new Set([...aiTactics, ...deterministic.tactics])].slice(0, 10),
       summary: typeof raw.summary === "string" ? raw.summary.slice(0, 500) : "AI extraction completed. Findings are unverified."
     };
   } catch {
-    return extractIndicators(text);
+    return deterministic;
   }
 }
