@@ -23,9 +23,11 @@ This roadmap is ordered by dependency and risk, not by visual feature appeal.
 
 ## Phase 3: investigation workflow
 
-- [ ] Add analyst roles and authorization.
-- [ ] Add review, confirm, dismiss, and request-evidence actions.
-- [ ] Add append-only audit history.
+- [x] Add analyst roles and authorization.
+- [x] Add review, confirm, and dismiss campaign actions.
+- [x] Add append-only campaign audit history.
+- [ ] Apply and verify the moderation schema and API against the live database.
+- [ ] Add report-level review and request-evidence actions.
 - [ ] Add evidence inspection and timeline views.
 - [ ] Add safe redaction for public summaries.
 
