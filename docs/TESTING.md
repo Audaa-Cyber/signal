@@ -2,7 +2,7 @@
 
 ## Current verification status
 
-GitHub Actions run #73 passed dependency installation, typecheck, lint, and production build for the pre-moderation baseline. GitHub Actions run #83 passed typecheck, lint, and production build for the analyst moderation implementation. Subsequent documentation-only changes and the dedicated HMAC-secret change require their own latest CI result. No local checks or live Supabase integration tests have been recorded. Do not treat implementation as verified until these checks run.
+GitHub Actions run #73 passed dependency installation, typecheck, lint, and production build for the pre-moderation baseline. GitHub Actions run #83 passed typecheck, lint, and production build for the analyst moderation implementation. GitHub Actions run #105 passed dependency installation, typecheck, lint, and production build after the dedicated HMAC secret and streaming request-body limit were added. No local checks or live Supabase integration tests have been recorded. Do not treat implementation as verified until these checks run.
 
 ## Local checks
 
