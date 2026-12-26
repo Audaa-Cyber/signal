@@ -39,13 +39,21 @@ export async function GET(
       .eq("report_id", id).order("type", { ascending: true });
     if (indicatorError) return NextResponse.json({ error: "Report indicators could not be loaded." }, { status: 503 });
 
-    const { data: auditEvents, error: auditError } = await supabase.from("audit_events")
-      .select("id,actor_id,action,previous_state,new_state,note,created_at")
-      .eq("entity_type", "report").eq("entity_id", id)
-      .order("created_at", { ascending: false }).limit(25);
-    if (auditError) return NextResponse.json({ error: "Report audit history could not be loaded." }, { status: 503 });
+    const indicatorIds = (indicators ?? []).map((indicator) => indicator.id);
+    const [{ data: reportEvents, error: reportAuditError }, { data: indicatorEvents, error: indicatorAuditError }] = await Promise.all([
+      supabase.from("audit_events").select("id,actor_id,entity_type,action,previous_state,new_state,note,created_at")
+        .eq("entity_type", "report").eq("entity_id", id),
+      indicatorIds.length
+        ? supabase.from("audit_events").select("id,actor_id,entity_type,action,previous_state,new_state,note,created_at")
+          .eq("entity_type", "indicator").in("entity_id", indicatorIds)
+        : Promise.resolve({ data: [], error: null }),
+    ]);
+    if (reportAuditError || indicatorAuditError) return NextResponse.json({ error: "Report audit history could not be loaded." }, { status: 503 });
+    const auditEvents = [...(reportEvents ?? []), ...(indicatorEvents ?? [])]
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+      .slice(0, 50);
 
-    return NextResponse.json({ report, indicators: indicators ?? [], auditEvents: auditEvents ?? [] }, { headers: { "Cache-Control": "private, no-store" } });
+    return NextResponse.json({ report, indicators: indicators ?? [], auditEvents }, { headers: { "Cache-Control": "private, no-store" } });
   } catch {
     logOperationalEvent("analyst_report_read_failed", "error", { code: "report_read_service_error", status: 503 });
     return NextResponse.json({ error: "The analyst report service is temporarily unavailable." }, { status: 503 });
