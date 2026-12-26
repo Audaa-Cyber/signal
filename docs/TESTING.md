@@ -38,6 +38,7 @@ Run `npm test`. The current suite covers URL/domain normalization, phone normali
 - Similar wording without shared exact indicators does not create a campaign.
 - A new report is not silently merged into multiple unrelated campaigns.
 - Evidence records point to the current report and the matching indicator.
+- Campaign list/detail shared-indicator displays include only indicators referenced by stored report_evidence rows, not every indicator found in linked reports.
 - Force a failure during campaign/evidence insertion and verify the report and indicators are rolled back.
 - Submit concurrent reports with a shared exact indicator and verify they do not create duplicate campaign clusters.
 
