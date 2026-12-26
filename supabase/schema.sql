@@ -117,3 +117,198 @@ $$;
 
 revoke all on function public.consume_report_rate_limit(text, integer, integer) from public, anon, authenticated;
 grant execute on function public.consume_report_rate_limit(text, integer, integer) to service_role;
+
+
+-- Atomically create a report, persist its indicators, and attach evidence-backed
+-- exact-match campaign relationships. Any failure rolls back the full operation.
+create or replace function public.ingest_report(
+  p_content text,
+  p_category text,
+  p_submitted_type text,
+  p_submitted_url text,
+  p_indicators jsonb
+)
+returns jsonb
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  new_report_id uuid;
+  new_report_created_at timestamptz;
+  incoming_indicator jsonb;
+  matched_report_id uuid;
+  matched_campaign_id uuid;
+  matched_campaign_name text;
+  matched_score integer := 0;
+  shared_indicators jsonb := '[]'::jsonb;
+begin
+  if p_content is null or length(btrim(p_content)) < 20 or length(p_content) > 12000 then
+    raise exception 'Invalid report content';
+  end if;
+  if coalesce(p_category, '') = '' or length(p_category) > 80 then
+    raise exception 'Invalid report category';
+  end if;
+  if coalesce(p_submitted_type, '') = '' or length(p_submitted_type) > 80 then
+    raise exception 'Invalid submitted type';
+  end if;
+  if p_submitted_url is not null and length(p_submitted_url) > 2048 then
+    raise exception 'Submitted URL is too long';
+  end if;
+  if coalesce(jsonb_typeof(p_indicators), '') <> 'array'
+    or jsonb_array_length(p_indicators) > 40 then
+    raise exception 'Invalid indicators payload';
+  end if;
+
+  insert into public.reports (content, category, submitted_type, submitted_url, status, is_simulated)
+  values (p_content, p_category, p_submitted_type, p_submitted_url, 'new', false)
+  returning id, created_at into new_report_id, new_report_created_at;
+
+  for incoming_indicator in
+    select entry.value from jsonb_array_elements(p_indicators) as entry(value)
+  loop
+    if coalesce(incoming_indicator->>'type', '') not in ('domain', 'handle', 'phone', 'payment', 'brand')
+      or coalesce(incoming_indicator->>'value', '') = ''
+      or length(incoming_indicator->>'value') > 300
+      or coalesce(incoming_indicator->>'normalized_value', '') = ''
+      or length(incoming_indicator->>'normalized_value') > 300 then
+      raise exception 'Invalid indicator';
+    end if;
+
+    insert into public.indicators (report_id, type, value, normalized_value)
+    values (
+      new_report_id,
+      incoming_indicator->>'type',
+      btrim(incoming_indicator->>'value'),
+      lower(btrim(incoming_indicator->>'normalized_value'))
+    );
+  end loop;
+
+  select candidates.report_id, candidates.match_score
+    into matched_report_id, matched_score
+  from (
+    select exact_matches.report_id,
+      least(100, sum(exact_matches.weight))::integer as match_score
+    from (
+      select prior.report_id, current_indicator.type, current_indicator.normalized_value,
+        max(case current_indicator.type
+          when 'domain' then 40
+          when 'handle' then 35
+          when 'phone' then 35
+          when 'payment' then 40
+          when 'brand' then 20
+          else 0
+        end) as weight
+      from public.indicators as current_indicator
+      join public.indicators as prior
+        on prior.type = current_indicator.type
+        and prior.normalized_value = current_indicator.normalized_value
+        and prior.report_id <> new_report_id
+      join public.reports as prior_report
+        on prior_report.id = prior.report_id
+      where current_indicator.report_id = new_report_id
+        and prior_report.is_simulated = false
+        and prior_report.status <> 'dismissed'
+      group by prior.report_id, current_indicator.type, current_indicator.normalized_value
+    ) as exact_matches
+    group by exact_matches.report_id
+    having sum(exact_matches.weight) >= 35
+  ) as candidates
+  order by candidates.match_score desc, candidates.report_id
+  limit 1;
+
+  if matched_report_id is not null then
+    select campaign_id into matched_campaign_id
+    from public.campaign_reports
+    where report_id = matched_report_id
+    order by match_score desc
+    limit 1;
+
+    if matched_campaign_id is null then
+      insert into public.campaigns (
+        name, category, confidence_label, status, summary, is_simulated
+      )
+      values (
+        p_category || ' pattern',
+        p_category,
+        'Possible connection',
+        'unverified',
+        'Automatically grouped from exact shared indicators. Requires human review.',
+        false
+      )
+      returning id, name into matched_campaign_id, matched_campaign_name;
+    else
+      select name into matched_campaign_name
+      from public.campaigns
+      where id = matched_campaign_id;
+
+      update public.campaigns
+      set updated_at = now()
+      where id = matched_campaign_id;
+    end if;
+
+    insert into public.campaign_reports (campaign_id, report_id, match_score)
+    values
+      (matched_campaign_id, new_report_id, matched_score),
+      (matched_campaign_id, matched_report_id, matched_score)
+    on conflict (campaign_id, report_id)
+    do update set match_score = greatest(public.campaign_reports.match_score, excluded.match_score);
+
+    insert into public.report_evidence (
+      campaign_id, report_id, indicator_id, evidence_type, explanation
+    )
+    select distinct on (current_indicator.id)
+      matched_campaign_id,
+      new_report_id,
+      current_indicator.id,
+      current_indicator.type,
+      'Exact shared ' || current_indicator.type || ' indicator.'
+    from public.indicators as current_indicator
+    join public.indicators as prior
+      on prior.type = current_indicator.type
+      and prior.normalized_value = current_indicator.normalized_value
+      and prior.report_id = matched_report_id
+    where current_indicator.report_id = new_report_id
+    order by current_indicator.id;
+
+    select coalesce(
+      jsonb_agg(current_indicator.type || ': ' || current_indicator.value order by current_indicator.type, current_indicator.value),
+      '[]'::jsonb
+    )
+    into shared_indicators
+    from public.indicators as current_indicator
+    join public.indicators as prior
+      on prior.type = current_indicator.type
+      and prior.normalized_value = current_indicator.normalized_value
+      and prior.report_id = matched_report_id
+    where current_indicator.report_id = new_report_id;
+
+    update public.reports
+    set status = 'correlated'
+    where id = new_report_id;
+  end if;
+
+  return jsonb_build_object(
+    'reportId', new_report_id,
+    'createdAt', new_report_created_at,
+    'correlation',
+      case when matched_report_id is not null then
+        jsonb_build_object(
+          'status', 'possible_match',
+          'id', matched_campaign_id,
+          'name', matched_campaign_name,
+          'matchScore', matched_score,
+          'shared', shared_indicators
+        )
+      else
+        jsonb_build_object(
+          'status', 'no_exact_match',
+          'note', 'No existing report shared a strong exact indicator. Similar wording alone is not enough to create a campaign.'
+        )
+      end
+  );
+end;
+$$;
+
+revoke all on function public.ingest_report(text, text, text, text, jsonb) from public, anon, authenticated;
+grant execute on function public.ingest_report(text, text, text, text, jsonb) to service_role;
