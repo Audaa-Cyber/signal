@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { extractIndicators } from "@/lib/intelligence";
+import { extractIntelligence } from "@/lib/intelligence";
 import { getSupabaseAdmin } from "@/lib/supabase";
 
 export const runtime = "nodejs";
@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const supabase = getSupabaseAdmin();
-    const extracted = extractIndicators([content, suppliedUrl].filter(Boolean).join("\n"));
+    const extracted = await extractIntelligence([content, suppliedUrl].filter(Boolean).join("\n"));
     const { data: report, error: reportError } = await supabase.from("reports").insert({
       content, category: extracted.category, submitted_type: payload.kind ?? "Suspicious activity",
       submitted_url: suppliedUrl || null, status: "new", is_simulated: false
