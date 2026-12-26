@@ -16,6 +16,9 @@ This document distinguishes implemented safeguards from work that is still requi
 - The rate-limit table explicitly revokes access from anon and authenticated and grants table access to service_role.
 - Application tables revoke access from anon and authenticated and grant required CRUD privileges to service_role.
 - Report creation, indicator writes, campaign linking, and evidence creation are grouped in one SECURITY INVOKER transaction.
+- Campaign review requires a valid Supabase Auth token and an explicit analyst/admin role assignment.
+- The database review function repeats the role check and writes the campaign status change plus audit event atomically.
+- Audit events have no update/delete/truncate grants for the application service role.
 
 ## Required before production
 
@@ -25,7 +28,7 @@ This document distinguishes implemented safeguards from work that is still requi
 - Add request body size enforcement at the edge/runtime, not only after JSON parsing.
 - Add abuse monitoring, alerting, and a durable cleanup policy for rate-limit records.
 - Add safe redaction before any report-derived text is shown publicly.
-- Add analyst authorization and an auditable moderation workflow.
+- Apply and test the analyst authorization and auditable moderation workflow against the dedicated Signal database.
 - Add dependency, secret, and deployment configuration checks.
 - Review trusted proxy behavior for client IP headers in the target hosting environment.
 
