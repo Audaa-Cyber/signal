@@ -51,6 +51,10 @@ Separated the client-IP HMAC key from the Supabase service-role credential. The 
 
 GitHub Actions run #105 passed dependency installation, TypeScript typecheck, ESLint, and production build with analyst moderation, audit history, dedicated HMAC secret, and streaming report body limit in the codebase. Live Supabase integration and browser testing are still outstanding.
 
+### Intelligence extraction quality
+
+Hardened domain and phone normalization, prevented email addresses from becoming social handles, and made deduplication type-aware. Optional AI extraction now has an 8-second timeout, a bounded provider response, source-text checks for proposed indicators, and an allowlist for categories. Added a first Node test suite for URL/domain, phone, handle, deduplication, and cautious classification behavior. The test suite is now part of CI; its first run is pending.
+
 ## Current status
 
 - [x] Initial product and application foundation.
