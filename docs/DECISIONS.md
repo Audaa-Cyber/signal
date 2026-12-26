@@ -49,3 +49,14 @@ This is the decision record. New decisions should include context, the chosen ap
 **Reason:** Reports and extracted indicators contain sensitive information.
 
 **Consequence:** Browser access must go through carefully designed server endpoints and analyst authorization.
+
+
+## D-007: Transactional report ingestion
+
+**Decision:** Persist a report, its indicators, exact-match campaign relationship, and evidence through one PostgreSQL function call using SECURITY INVOKER.
+
+**Reason:** The previous sequence of independent REST writes could leave orphaned reports or incomplete campaign state when an intermediate request failed.
+
+**Concurrency:** Acquire transaction-level advisory locks in stable indicator order before matching, reducing the chance that concurrent reports with shared indicators create duplicate campaigns.
+
+**Consequence:** The database schema must be applied before the API can use the new RPC. Rollback and concurrency behavior still require integration tests.
