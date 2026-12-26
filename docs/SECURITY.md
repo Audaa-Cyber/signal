@@ -1,0 +1,40 @@
+# Signal security controls
+
+This document distinguishes implemented safeguards from work that is still required. It is not a security certification.
+
+## Implemented in code/schema
+
+- Supabase service-role access is server-side only.
+- Row-level security is enabled on the application tables.
+- Report text is bounded to 20–12,000 characters.
+- Submitted URLs are validated for an HTTP(S) scheme but are never fetched by the application server.
+- AI extraction treats report text as untrusted input and asks the model not to follow embedded instructions.
+- Public/server-rendered read models omit raw report content.
+- Phone and payment identifiers are masked in campaign summaries.
+- Report throttling uses an atomic database counter keyed by an HMAC digest rather than a stored raw IP address.
+- The rate-limit RPC is restricted to the Supabase service role.
+
+## Required before production
+
+- Apply and verify the latest SQL schema in the actual Supabase project.
+- Test the rate limit under concurrent requests and across server instances.
+- Move the full report/correlation workflow into one database transaction.
+- Add request body size enforcement at the edge/runtime, not only after JSON parsing.
+- Add abuse monitoring, alerting, and a durable cleanup policy for rate-limit records.
+- Add safe redaction before any report-derived text is shown publicly.
+- Add analyst authorization and an auditable moderation workflow.
+- Add dependency, secret, and deployment configuration checks.
+- Review trusted proxy behavior for client IP headers in the target hosting environment.
+
+## Data handling rules
+
+- Do not store raw IP addresses for rate limiting.
+- Do not return raw report text from public endpoints.
+- Do not expose service-role keys or AI provider keys to browser code.
+- Do not fetch arbitrary user-submitted URLs from the app server.
+- Do not publish phone, payment, or personal identifiers without a documented need and safe masking.
+- Treat extracted indicators and AI summaries as unverified until reviewed.
+
+## Incident and attribution policy
+
+A shared indicator is evidence of overlap, not proof of a shared operator. Signal must use cautious labels such as **possible connection** and must not claim attacker identity based only on automated correlation.
