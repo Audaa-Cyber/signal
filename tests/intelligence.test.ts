@@ -63,7 +63,10 @@ type EvaluationCase = {
 };
 
 test("labelled extraction evaluation cases", () => {
-  const fixture = JSON.parse(readFileSync("tests/fixtures/intelligence-cases.json", "utf8")) as { cases: EvaluationCase[] };
+  const fixture = JSON.parse(readFileSync("tests/fixtures/intelligence-cases.json", "utf8")) as {
+    cases: EvaluationCase[];
+    sourceEvidenceCases: Array<{ id: string; type: "payment" | "brand"; value: string; source: string; expected: boolean }>;
+  };
   for (const example of fixture.cases) {
     const extracted = extractIndicators(example.source).indicators;
     for (const expected of example.expected) {
@@ -78,6 +81,13 @@ test("labelled extraction evaluation cases", () => {
         example.id + ": unexpectedly extracted " + rejected.type + " " + rejected.normalized_value
       );
     }
+  }
+  for (const example of fixture.sourceEvidenceCases) {
+    assert.equal(
+      hasSourceEvidence(example.type, example.value, example.source),
+      example.expected,
+      example.id
+    );
   }
 });
 
