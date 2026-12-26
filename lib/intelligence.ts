@@ -68,17 +68,17 @@ export function hasSourceEvidence(type: Indicator["type"], value: string, source
       (indicator) => indicator.type === type && indicator.normalized_value === normalized
     );
   }
-  const escaped = normalized.replace(/[.*+?^${}()|[\]\\]/g, "\\export function hasSourceEvidence(type: Indicator["type"], value: string, source: string) {
-  const normalized = normalize(type, value);
-  const token = normalized.replace(/[^a-z0-9]/g, "");
-  if (normalized.length <= 2 || !token) return false;
-  if (type === "handle") {
-    const handles: string[] = source.toLowerCase().match(/(?<![a-z0-9._%+-])@[a-z0-9_]{3,}/g) ?? [];
-    return handles.includes(normalized);
+
+  const haystack = source.toLowerCase();
+  const needle = normalized.toLowerCase();
+  let offset = haystack.indexOf(needle);
+  while (offset !== -1) {
+    const before = offset > 0 ? haystack[offset - 1] : "";
+    const after = haystack[offset + needle.length] ?? "";
+    if (!/[a-z0-9]/.test(before) && !/[a-z0-9]/.test(after)) return true;
+    offset = haystack.indexOf(needle, offset + 1);
   }
-  return source.toLowerCase().replace(/[^a-z0-9]/g, "").includes(token);
-}");
-  return new RegExp("(?<![a-z0-9])" + escaped + "(?![a-z0-9])", "i").test(source);
+  return false;
 }
 
 export function extractIndicators(text: string): ExtractedIntelligence {
