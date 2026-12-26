@@ -17,7 +17,8 @@
 - The service-role key is used only in server-side code.
 - Browser clients must not receive service-role credentials.
 - No public read/write policies are currently intended.
-- The rate-limit RPC is executable only by the Supabase service_role.
+- The rate-limit RPC runs as SECURITY INVOKER, uses an empty search path, and is executable only by the Supabase service_role.
+- The rate-limit table revokes table privileges from anon and authenticated and grants the required table privileges to service_role.
 
 ## Rate-limit design
 
