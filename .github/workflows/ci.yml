@@ -15,6 +15,10 @@ jobs:
         with:
           node-version: 20
       - run: npm install
+      - name: Summarize dependency audit
+        run: |
+          npm audit --json > audit.json || true
+          node -e 'const audit = require("./audit.json"); console.log("Vulnerability summary:", JSON.stringify(audit.metadata?.vulnerabilities ?? {})); for (const [name, item] of Object.entries(audit.vulnerabilities ?? {})) console.log(name + ": " + item.severity + ", direct=" + item.isDirect + ", fix=" + JSON.stringify(item.fixAvailable));'
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
