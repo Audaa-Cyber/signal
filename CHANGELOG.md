@@ -4,6 +4,11 @@ Notable project changes are recorded here. This is a human-readable summary; Git
 
 ## Unreleased
 
+- Centralized streaming JSON parsing with hard byte limits and applied it to report submissions and campaign/report moderation endpoints.
+- Added regression tests for malformed JSON, non-object payloads, oversized bodies, and valid bounded objects.
+
+
+
 - Added strict trusted-proxy client IP resolution. Production report ingestion now fails closed unless a configured proxy-controlled header supplies one valid IP; comma-separated forwarding chains are rejected.
 - Added structured, allowlisted operational logs for report ingestion and analyst moderation without raw report text, URLs, IPs, indicator values, tokens, or user IDs.
 - Extracted report payload validation into a reusable helper and added regression tests for malformed payloads, content/URL bounds, and accepted submissions.
