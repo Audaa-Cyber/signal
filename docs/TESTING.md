@@ -42,6 +42,19 @@ Run `npm test`. The current suite covers URL/domain normalization, phone normali
 - Force a failure during campaign/evidence insertion and verify the report and indicators are rolled back.
 - Submit concurrent reports with a shared exact indicator and verify they do not create duplicate campaign clusters.
 
+## Report moderation cases
+
+- Anonymous report moderation requests receive HTTP 401.
+- Invalid or expired Supabase access tokens receive HTTP 401.
+- Authenticated non-analysts receive HTTP 403.
+- Analysts can start review, request more evidence with a note, or dismiss a live report.
+- Request-evidence without a meaningful note is rejected.
+- Simulated reports cannot be moderated.
+- Dismissed reports cannot be changed.
+- Every successful report action writes an append-only audit event in the same transaction as the status change.
+- A forced audit insert failure rolls back the report status change.
+- Report audit history is visible only to approved analysts and returned with private/no-store caching.
+
 ## Analyst moderation cases
 
 - Anonymous review API requests receive HTTP 401.
@@ -56,8 +69,17 @@ Run `npm test`. The current suite covers URL/domain normalization, phone normali
 - Authenticated non-analysts cannot read raw report details.
 - Approved analysts can view source report content and extracted indicators.
 - Phone and payment values are masked by default in the analyst report view.
+- Report moderation actions and their notes appear in the report audit timeline.
+- Campaign investigation timeline orders evidence records and analyst moderation events by timestamp.
 - Private report and audit-history responses include `Cache-Control: private, no-store` and are not cached by the browser.
 - The application role cannot update or delete existing audit events.
+
+## Public summary redaction cases
+
+- Email addresses are replaced with a redaction marker.
+- Phone-like values are replaced with a redaction marker.
+- Credential assignments and sensitive URL query values are redacted.
+- Validate false positives and international formatting against a labelled privacy corpus before public launch.
 
 ## Privacy and authorization cases
 
