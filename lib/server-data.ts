@@ -120,12 +120,13 @@ export async function getCampaignDetail(id: string) {
     .select("report_id,match_score").eq("campaign_id", id);
   if (linksError) throw new Error("Could not load campaign report links.");
   const reportIds = (links ?? []).map((item) => item.report_id);
-  const [{ data: indicators, error: indicatorError }, { data: evidence, error: evidenceError }, { data: reportRows, error: reportsError }] = await Promise.all([
+  const [{ data: indicators, error: indicatorError }, { data: evidence, error: evidenceError }, { data: reportRows, error: reportsError }, { data: auditEvents, error: auditError }] = await Promise.all([
     reportIds.length ? supabase.from("indicators").select("id,report_id,type,value").in("report_id", reportIds) : Promise.resolve({ data: [], error: null }),
     supabase.from("report_evidence").select("report_id,indicator_id,evidence_type,explanation,created_at").eq("campaign_id", id).order("created_at", { ascending: false }),
     reportIds.length ? supabase.from("reports").select("id,category,submitted_type,status,is_simulated,created_at").in("id", reportIds).order("created_at", { ascending: false }) : Promise.resolve({ data: [], error: null }),
+    supabase.from("audit_events").select("id,action,note,previous_state,new_state,created_at").eq("entity_type", "campaign").eq("entity_id", id).order("created_at", { ascending: false }).limit(25),
   ]);
-  if (indicatorError || evidenceError || reportsError) throw new Error("Could not load complete campaign evidence.");
+  if (indicatorError || evidenceError || reportsError || auditError) throw new Error("Could not load complete campaign evidence.");
   const indicatorById = new Map((indicators ?? []).map((item) => [item.id, item]));
   const evidenceWithIndicators = (evidence ?? []).map((item) => {
     const indicator = item.indicator_id ? indicatorById.get(item.indicator_id) : null;
@@ -141,6 +142,7 @@ export async function getCampaignDetail(id: string) {
     updated: relativeTime(campaign.updated_at), indicators: uniqueIndicators,
     simulated: campaign.is_simulated, status: campaign.status, summary: redactPublicText(campaign.summary),
     evidence: evidenceWithIndicators,
+    auditEvents: auditEvents ?? [],
     relatedReports: (reportRows ?? []).map((item) => ({
       id: item.id, title: titleFor(item.submitted_type, item.category),
       category: item.category, time: relativeTime(item.created_at),
