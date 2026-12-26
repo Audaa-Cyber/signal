@@ -9,7 +9,9 @@ const patterns: Array<{ type: Indicator["type"]; regex: RegExp }> = [
 
 function normalize(type: Indicator["type"], value: string) {
   const clean = value.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[.,;!?]+$/, "");
-  return type === "phone" ? clean.replace(/\D/g, "") : clean;
+  if (type === "phone") return clean.replace(/\D/g, "");
+  if (type === "domain") return clean.split(/[/?#]/)[0];
+  return clean;
 }
 
 export function extractIndicators(text: string): ExtractedIntelligence {
