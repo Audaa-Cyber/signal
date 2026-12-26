@@ -41,6 +41,7 @@ The current threshold is 35. These are engineering weights, not probabilities or
 
 - Report throttling now uses an atomic Supabase RPC keyed by an HMAC-SHA256 digest of the client IP. The SQL migration must be applied before this endpoint can run; cross-instance behavior has not yet been integration-tested.
 - Extraction is not a trained classifier and needs evaluation against labelled examples.
-- Correlation currently runs as multiple database writes rather than one transaction. A failed intermediate write can leave partial records; move this workflow into a database transaction/RPC before production.
+- Report creation, indicator persistence, exact-match correlation, campaign linking, and evidence creation now run inside one SECURITY INVOKER database function call. PostgreSQL rolls back the complete operation if any step fails.
+- Transaction-level advisory locks serialize reports that share exact indicators to reduce duplicate campaign creation under concurrent submissions. This has not yet been integration-tested.
 - Expired rate-limit rows do not yet have an automated cleanup policy.
 - Human review, durable abuse controls, report redaction, and moderation workflows remain outstanding.
