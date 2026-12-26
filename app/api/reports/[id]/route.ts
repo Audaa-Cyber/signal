@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function GET(
   request: NextRequest,
@@ -36,7 +37,7 @@ export async function GET(
       .eq("report_id", id).order("type", { ascending: true });
     if (indicatorError) return NextResponse.json({ error: "Report indicators could not be loaded." }, { status: 503 });
 
-    return NextResponse.json({ report, indicators: indicators ?? [] });
+    return NextResponse.json({ report, indicators: indicators ?? [] }, { headers: { "Cache-Control": "private, no-store" } });
   } catch {
     return NextResponse.json({ error: "The analyst report service is temporarily unavailable." }, { status: 503 });
   }
