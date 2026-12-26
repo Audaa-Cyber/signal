@@ -1,9 +1,9 @@
-export type BoundedJsonResult<T extends Record<string, unknown>> =
+export type BoundedJsonResult<T extends object> =
   | { ok: true; value: T }
   | { ok: false; status: number; error: string };
 
 /** Read a JSON object with a hard streaming byte limit before parsing. */
-export async function readBoundedJsonObject<T extends Record<string, unknown>>(
+export async function readBoundedJsonObject<T extends object>(
   request: Request,
   maxBytes: number
 ): Promise<BoundedJsonResult<T>> {
