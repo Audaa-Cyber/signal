@@ -136,9 +136,9 @@ grant execute on function public.cleanup_report_rate_limits(interval)
   to service_role;
 
 
--- Exact duplicate suppression. This compares normalized report text plus submitted
+-- Exact duplicate-candidate detection. This compares normalized report text plus submitted
 -- type and URL; wording similarity is never used. The digest is transient and is
--- not stored. A transaction advisory lock serializes concurrent exact duplicates.
+-- not stored. A transaction advisory lock serializes concurrent exact-match checks.
 create index if not exists reports_content_fingerprint_idx
   on public.reports (
     md5(lower(regexp_replace(btrim(content), '[[:space:]]+', ' ', 'g')))
