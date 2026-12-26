@@ -4,6 +4,8 @@ Notable project changes are recorded here. This is a human-readable summary; Git
 
 ## Unreleased
 
+- Patched Next.js to 15.5.31 and overrode the transitive PostCSS dependency to 8.5.35; audit verification pending.
+
 - Added regression coverage ensuring AI-proposed domains and handles are present in source evidence.
 
 - Hardened deterministic indicator normalization and prevented email addresses from being misclassified as social handles.
