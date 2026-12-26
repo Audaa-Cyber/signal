@@ -5,40 +5,10 @@ import { getSupabaseAdmin } from "@/lib/supabase";
 import { logOperationalEvent } from "@/lib/logger";
 import { validateReportPayload } from "@/lib/report-validation";
 import { getTrustedClientIp } from "@/lib/client-ip";
+import { readBoundedJsonObject } from "@/lib/request-json";
 
 export const runtime = "nodejs";
-
 type ReportPayload = { content?: unknown; kind?: unknown; url?: unknown };
-
-async function readBoundedJson(request: NextRequest): Promise<{ payload?: ReportPayload; status?: number; error?: string }> {
-  const reader = request.body?.getReader();
-  if (!reader) return { status: 400, error: "Request body is required." };
-
-  const decoder = new TextDecoder();
-  let body = "";
-  let size = 0;
-
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > 16_384) {
-        await reader.cancel();
-        return { status: 413, error: "Request body is too large." };
-      }
-      body += decoder.decode(value, { stream: true });
-    }
-    body += decoder.decode();
-    const parsed: unknown = JSON.parse(body);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      return { status: 400, error: "Request body must be a JSON object." };
-    }
-    return { payload: parsed as ReportPayload };
-  } catch {
-    return { status: 400, error: "Invalid JSON body." };
-  }
-}
 
 export async function POST(request: NextRequest) {
   const trustedHeader = process.env.TRUSTED_CLIENT_IP_HEADER;
@@ -78,11 +48,11 @@ export async function POST(request: NextRequest) {
   }
   if (!withinLimit) return NextResponse.json({ error: "Too many submissions. Try again in a minute." }, { status: 429 });
 
-  const parsedBody = await readBoundedJson(request);
-  if (!parsedBody.payload) {
-    return NextResponse.json({ error: parsedBody.error ?? "Invalid JSON body." }, { status: parsedBody.status ?? 400 });
+  const parsedBody = await readBoundedJsonObject<ReportPayload>(request, 16_384);
+  if (!parsedBody.ok) {
+    return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status });
   }
-  const validation = validateReportPayload(parsedBody.payload);
+  const validation = validateReportPayload(parsedBody.value);
   if (!validation.ok) {
     return NextResponse.json({ error: validation.error }, { status: validation.status });
   }
