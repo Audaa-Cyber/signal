@@ -25,7 +25,9 @@ This file records implementation milestones. Git commit history remains the cano
 - HMAC-hashed the client IP with the server-side service-role key before persistence.
 - Added an atomic rate-limit table/function to the schema.
 - Restricted function execution to the Supabase service role.
-- Added TODO, PRD, database, security, and testing documentation.
+- Added controlled 503 behavior when Supabase or the rate-limit RPC is unavailable.
+- Added TODO, PRD, database, security, testing, roadmap, decisions, changelog, and journal documentation.
+- Updated README, architecture, and threat-model documentation.
 
 ## Verification notes
 
