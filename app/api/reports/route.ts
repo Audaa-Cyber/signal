@@ -5,6 +5,38 @@ import { getSupabaseAdmin } from "@/lib/supabase";
 
 export const runtime = "nodejs";
 
+type ReportPayload = { content?: unknown; kind?: unknown; url?: unknown };
+
+async function readBoundedJson(request: NextRequest): Promise<{ payload?: ReportPayload; status?: number; error?: string }> {
+  const reader = request.body?.getReader();
+  if (!reader) return { status: 400, error: "Request body is required." };
+
+  const decoder = new TextDecoder();
+  let body = "";
+  let size = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > 16_384) {
+        await reader.cancel();
+        return { status: 413, error: "Request body is too large." };
+      }
+      body += decoder.decode(value, { stream: true });
+    }
+    body += decoder.decode();
+    const parsed: unknown = JSON.parse(body);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return { status: 400, error: "Request body must be a JSON object." };
+    }
+    return { payload: parsed as ReportPayload };
+  } catch {
+    return { status: 400, error: "Invalid JSON body." };
+  }
+}
+
 export async function POST(request: NextRequest) {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   const clientIp = forwarded || request.headers.get("x-real-ip")?.trim() || "unknown";
@@ -31,8 +63,11 @@ export async function POST(request: NextRequest) {
   }
   if (!withinLimit) return NextResponse.json({ error: "Too many submissions. Try again in a minute." }, { status: 429 });
 
-  let payload: { content?: string; kind?: string; url?: string };
-  try { payload = await request.json(); } catch { return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 }); }
+  const parsedBody = await readBoundedJson(request);
+  if (!parsedBody.payload) {
+    return NextResponse.json({ error: parsedBody.error ?? "Invalid JSON body." }, { status: parsedBody.status ?? 400 });
+  }
+  const payload = parsedBody.payload;
 
   const content = typeof payload.content === "string" ? payload.content.trim() : "";
   if (content.length < 20 || content.length > 12_000) return NextResponse.json({ error: "Report text must be between 20 and 12,000 characters." }, { status: 400 });
