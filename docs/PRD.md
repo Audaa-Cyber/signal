@@ -70,3 +70,19 @@ Signal collects reports, extracts observable indicators, and links reports when 
 ## Analyst moderation
 
 Automated campaign groupings remain unverified until reviewed. Approved analysts authenticate through Supabase Auth and receive an explicit analyst/admin role assignment. Analysts can move a campaign into review, confirm a finding, or dismiss a campaign. Demo campaigns cannot be moderated. Each decision records the actor, action, previous/new state, optional note, and timestamp in an append-only audit history. Anonymous users cannot invoke these actions or read the audit trail.
+
+
+## Analyst investigation workflow
+
+- Analysts authenticate through Supabase Auth and must have an explicit analyst/admin profile.
+- Analysts can review, request more evidence for, or dismiss individual reports. Request-evidence notes are internal only; the anonymous reporter is not contacted.
+- Analysts can confirm or reject each extracted indicator. Machine-extracted indicators remain extracted until reviewed.
+- Campaign, report, and indicator actions write append-only audit events in the same transaction as the state change.
+- Raw report content and audit notes are available only through analyst-authorized, private/no-store endpoints.
+
+## Duplicate submissions and reporter privacy
+
+- Exact duplicate candidates are identified from normalized report text plus submitted type and URL.
+- Every submission is still stored independently. Identical messages from different people are independent evidence and must not be discarded.
+- Public reporting is anonymous and does not create persistent reporter accounts or browser fingerprints. HMAC IP pseudonyms are used only for short-lived rate limiting.
+- The retention schedule is a draft and requires product-owner/legal approval before automated deletion.
