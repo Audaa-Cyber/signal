@@ -47,4 +47,4 @@ A shared indicator is evidence of overlap, not proof of a shared operator. Signa
 
 ## Dependency security
 
-GitHub Actions now prints a concise npm audit summary. The audit identified a moderate Next.js advisory and a high-severity transitive PostCSS advisory. The project was patched to Next.js 15.5.31 and a PostCSS 8.5.35 override without taking the automatic major-version jump to Next.js 16. The updated audit result is pending. Re-run dependency audit after every dependency update and keep the lockfile committed once it is generated in the project environment.
+GitHub Actions now prints a concise npm audit summary. The audit identified a moderate Next.js advisory and a high-severity transitive PostCSS advisory. The project was patched to Next.js 15.5.31 and a PostCSS 8.5.35 override without taking the automatic major-version jump to Next.js 16. GitHub Actions run #141 confirmed zero npm audit vulnerabilities after this patch. Continue running the audit on dependency changes. Re-run dependency audit after every dependency update and keep the lockfile committed once it is generated in the project environment.
