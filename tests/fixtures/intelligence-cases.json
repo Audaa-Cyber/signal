@@ -1,0 +1,31 @@
+{
+  "description": "Small labelled regression set for deterministic extraction. Expected values are exact source-supported observables, not threat verdicts.",
+  "cases": [
+    {
+      "id": "https-domain-with-path",
+      "source": "Payment portal: https://secure.example.co.uk/account/verify",
+      "expected": [{"type":"domain","normalized_value":"secure.example.co.uk"}],
+      "notExpected": [{"type":"handle","normalized_value":"@example"}]
+    },
+    {
+      "id": "international-phone-and-handle",
+      "source": "Contact +44 20 7946 0958 or message @official_help",
+      "expected": [
+        {"type":"phone","normalized_value":"442079460958"},
+        {"type":"handle","normalized_value":"@official_help"}
+      ]
+    },
+    {
+      "id": "email-is-not-a-social-handle",
+      "source": "Send evidence to support@example.org",
+      "expected": [{"type":"domain","normalized_value":"example.org"}],
+      "notExpected": [{"type":"handle","normalized_value":"@example"}]
+    },
+    {
+      "id": "no-domain-like-host",
+      "source": "The sender provided an internal reference code and asked for a callback.",
+      "expected": [],
+      "notExpected": [{"type":"domain","normalized_value":"reference.code"}]
+    }
+  ]
+}
