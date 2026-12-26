@@ -26,7 +26,7 @@ This is the active engineering checklist. A task is not marked complete merely b
 
 - [x] Add an initial labelled evaluation dataset for domains, handles, international phone values, payment identifiers, and brands; broaden it with real-world examples before calibration.
 - [x] Add source-evidence validation tests for AI-extracted indicators (domain and handle cases).
-- [ ] Improve URL/domain parsing and false-positive filtering.
+- [x] Tighten URL/domain parsing against malformed host labels and partial suffix false positives; continue expanding the labelled corpus.
 - [x] Add initial regression tests for URL domains, phone numbers, handles, and preliminary classifications.
 - [ ] Expand normalization tests to payment identifiers, brands, international edge cases, and false positives.
 - [ ] Separate extracted indicators from analyst-confirmed indicators in the data model and UI.
@@ -62,7 +62,7 @@ This is the active engineering checklist. A task is not marked complete merely b
 
 ## Product and operations
 
-- [x] Add shared loading/error states and explicit empty states to dashboard, campaign, and feed views; continue checking remaining report form success/error states.
+- [x] Add shared loading/error states plus empty, loading, error, and success states across dashboard, campaign, feed, and report submission views.
 - [x] Add allowlisted structured operational events without raw report text, submitted URLs, IP addresses, indicator values, tokens, or user IDs to ingestion and analyst moderation APIs.
 - [x] Replace process-local throttling with a database-backed shared rate limit.
 - [ ] Add bot detection, abuse monitoring, trusted-proxy verification, and edge-level quotas.
