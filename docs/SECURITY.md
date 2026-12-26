@@ -11,13 +11,15 @@ This document distinguishes implemented safeguards from work that is still requi
 - AI extraction treats report text as untrusted input and asks the model not to follow embedded instructions.
 - Public/server-rendered read models omit raw report content.
 - Phone and payment identifiers are masked in campaign summaries.
+- Public campaign summaries pass through conservative redaction for email addresses, phone-like strings, credential assignments, and sensitive URL query parameters. This is defense-in-depth, not a substitute for analyst review.
 - Report throttling uses an atomic database counter keyed by an HMAC digest made with a dedicated `RATE_LIMIT_HMAC_SECRET`, rather than a stored raw IP address.
 - The rate-limit RPC uses SECURITY INVOKER, has a fixed empty search path, and is executable only by the Supabase service role.
 - The rate-limit table explicitly revokes access from anon and authenticated and grants table access to service_role.
 - Application tables revoke access from anon and authenticated and grant required CRUD privileges to service_role.
 - Report creation, indicator writes, campaign linking, and evidence creation are grouped in one SECURITY INVOKER transaction.
 - Campaign review requires a valid Supabase Auth token and an explicit analyst/admin role assignment.
-- The database review function repeats the role check and writes the campaign status change plus audit event atomically.
+- The database review functions repeat the role check and write campaign/report status changes plus audit events atomically.
+- Report-level actions include review, request-evidence (with a required analyst note), and dismissal. They do not contact anonymous reporters.
 - Audit events have no update/delete/truncate grants for the application service role.
 
 ## Required before production
@@ -26,9 +28,10 @@ This document distinguishes implemented safeguards from work that is still requi
 - Test the rate limit under concurrent requests and across server instances.
 - Apply and integration-test the transactional report/correlation function.
 - Add edge-level request limits and verify trusted-proxy IP handling.
-- Add abuse monitoring, alerting, and a durable cleanup policy for rate-limit records.
-- Add safe redaction before any report-derived text is shown publicly.
-- Apply and test the analyst authorization and auditable moderation workflow against the dedicated Signal database.
+- Schedule and verify the service-role-only `cleanup_report_rate_limits` function; it is not automatically scheduled by the SQL migration.
+- Add abuse monitoring and alerting.
+- Validate the implemented public-summary redaction against a labelled privacy test corpus before showing report-derived summaries publicly.
+- Apply and test the campaign and report moderation migration, authorization, audit writes, and rollback behavior against the dedicated Signal database.
 - Add dependency, secret, and deployment configuration checks.
 - Review trusted proxy behavior for client IP headers in the target hosting environment.
 
