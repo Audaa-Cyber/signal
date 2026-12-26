@@ -38,11 +38,11 @@ Set `AI_API_KEY`, `AI_BASE_URL` and `AI_MODEL` to use an OpenAI-compatible chat 
 ## Current implementation status
 - Dashboard, report form, campaign list, campaign detail and intelligence feed are implemented. Dashboard, campaign and report views now read sanitized records from Supabase when configured; otherwise they clearly label the fallback seed dataset as simulated.
 - Dashboard metrics use live database counts. Campaign investigation pages show stored report links and evidence types, not a fabricated relationship graph. Phone and payment indicator values are masked in campaign views.
-- `POST /api/reports` validates submissions, calls a Supabase-backed atomic rate-limit RPC, extracts indicators, saves reports and indicators, and correlates exact shared indicators.
+- `POST /api/reports` validates submissions, calls a Supabase-backed atomic rate-limit RPC, extracts indicators, and calls one transactional RPC to save the report, indicators, campaign links, and evidence together.
 - The rate limit allows five requests per 60 seconds per HMAC-hashed client IP. Raw IP addresses are not written to the rate-limit table. The RPC is restricted to the service role.
 - The SQL migration must be applied to the Supabase project before the updated endpoint can accept submissions. Runtime verification is still pending.
 - Matching thresholds are based on shared observable identifiers (domain 40, handle 35, phone 35, payment identifier 40, brand 20). Similar wording alone does not create a campaign.
-- Human review/moderation, transactional campaign correlation, report redaction, rate-limit record cleanup, and automated test coverage remain to be built.
+- Human review/moderation, report redaction, rate-limit record cleanup, and automated test coverage remain to be built. Transactional ingestion is implemented in SQL but awaits live database verification.
 
 ## Trust and safety
 - Campaign links are hypotheses supported by explicit evidence.
