@@ -1,0 +1,51 @@
+# Signal engineering decisions
+
+This is the decision record. New decisions should include context, the chosen approach, alternatives considered, and consequences.
+
+## D-001: Exact indicators before language similarity
+
+**Decision:** Campaign correlation begins with exact shared observable indicators.
+
+**Reason:** Similar wording and generic scam tactics are common across unrelated incidents. They are not sufficient evidence of a shared campaign.
+
+**Consequence:** The MVP may miss related reports that use different infrastructure, but it avoids silently merging unrelated reports based on text similarity.
+
+## D-002: Campaign links are hypotheses
+
+**Decision:** Automated matches are labelled as possible connections and campaigns begin unverified.
+
+**Reason:** Shared indicators establish overlap, not operator identity or intent.
+
+**Consequence:** Human review is required before a campaign can be described as confirmed.
+
+## D-003: Keep raw reports private
+
+**Decision:** Dashboard, feed, and campaign read models expose sanitized metadata rather than raw report content.
+
+**Reason:** Reports may contain victim names, credentials, private messages, phone numbers, and payment details.
+
+**Consequence:** Investigation tools need controlled access and a redaction strategy before raw content can be viewed.
+
+## D-004: Do not fetch user-submitted URLs
+
+**Decision:** The application validates submitted URL schemes but does not request the URLs.
+
+**Reason:** Server-side URL fetching creates SSRF, malware, and egress risks.
+
+**Consequence:** Any future URL analysis must run in an isolated service with strict network egress controls.
+
+## D-005: Database-backed rate limiting
+
+**Decision:** Use an atomic Supabase RPC keyed by an HMAC-SHA256 digest of the client IP.
+
+**Reason:** An in-memory map does not share state across serverless instances and is not durable.
+
+**Consequence:** Supabase availability is required for report throttling. Raw IP addresses are not stored in the rate-limit table. Rotating the HMAC secret changes the key namespace.
+
+## D-006: Service-role access stays server-side
+
+**Decision:** Supabase service-role access is used only by server-side code, with RLS enabled and no public table policies.
+
+**Reason:** Reports and extracted indicators contain sensitive information.
+
+**Consequence:** Browser access must go through carefully designed server endpoints and analyst authorization.
