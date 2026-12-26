@@ -43,7 +43,9 @@ This is the active engineering checklist. A task is not marked complete merely b
 - [ ] Add report-level moderation actions and request-more-evidence workflow.
 - [x] Add an analyst-only source report view with raw submission and extracted indicators.
 - [x] Link live campaign reports to the private evidence view; keep simulated reports non-interactive.
-- [ ] Show the exact evidence supporting each possible campaign link with indicator provenance.
+- [x] Derive campaign shared indicators only from stored report_evidence indicator references.
+- [x] Display the exact masked indicator supporting each recorded campaign link.
+- [ ] Verify evidence rows and indicator provenance against live Supabase data.
 - [ ] Add safe redaction for names, credentials, phone numbers, and payment details in public summaries.
 - [ ] Add campaign status and evidence provenance to the investigation timeline.
 
