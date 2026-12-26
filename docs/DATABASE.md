@@ -43,9 +43,9 @@ Run the complete supabase/schema.sql file in the Supabase SQL editor for a new p
 
 ## Report moderation and rate-limit retention
 
-The migration `supabase/migrations/202612270001_report_moderation_and_retention.sql` extends audit event entity/action constraints and adds `review_report`. Report actions (`review`, `request_evidence`, `dismiss`) update report status and append an audit event in one transaction. Request-evidence actions require a note of at least five characters; this records an analyst request internally and does not message the anonymous reporter.
+The manual SQL patch `supabase/patches/report_moderation_and_retention.sql` extends audit event entity/action constraints and adds `review_report`. Report actions (`review`, `request_evidence`, `dismiss`) update report status and append an audit event in one transaction. Request-evidence actions require a note of at least five characters; this records an analyst request internally and does not message the anonymous reporter.
 
-The same migration adds `cleanup_report_rate_limits(interval)`, restricted to service_role. It removes rate-limit rows older than the supplied retention interval (default two days; allowed range one hour to 90 days). The migration does not install a scheduler. Schedule a daily call through the hosting provider or Supabase scheduler and monitor its result.
+The same migration adds `cleanup_report_rate_limits(interval)`, restricted to service_role. It removes rate-limit rows older than the supplied retention interval (default two days; allowed range one hour to 90 days). The patch does not install a scheduler. Schedule a daily call through the hosting provider or Supabase scheduler and monitor its result.
 
 ## Known database limitations
 
