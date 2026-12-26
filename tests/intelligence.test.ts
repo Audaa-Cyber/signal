@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { extractIndicators, hasSourceEvidence } from "../lib/intelligence";
@@ -50,4 +51,44 @@ test("public summary redaction masks contact, phone, and credential values", asy
   assert.ok(result.includes("password=[redacted]"));
   assert.ok(!result.includes("victim@example.com"));
   assert.ok(!result.includes("hunter2"));
+});
+
+
+type EvaluationCase = {
+  id: string;
+  source: string;
+  expected: Array<{ type: string; normalized_value: string }>;
+  notExpected?: Array<{ type: string; normalized_value: string }>;
+};
+
+test("labelled extraction evaluation cases", () => {
+  const fixture = JSON.parse(readFileSync("tests/fixtures/intelligence-cases.json", "utf8")) as { cases: EvaluationCase[] };
+  for (const example of fixture.cases) {
+    const extracted = extractIndicators(example.source).indicators;
+    for (const expected of example.expected) {
+      assert.ok(
+        extracted.some((item) => item.type === expected.type && item.normalized_value === expected.normalized_value),
+        example.id + ": expected " + expected.type + " " + expected.normalized_value
+      );
+    }
+    for (const rejected of example.notExpected ?? []) {
+      assert.ok(
+        !extracted.some((item) => item.type === rejected.type && item.normalized_value === rejected.normalized_value),
+        example.id + ": unexpectedly extracted " + rejected.type + " " + rejected.normalized_value
+      );
+    }
+  }
+});
+
+test("source-evidence validation supports payment and brand values without inventing them", () => {
+  assert.equal(hasSourceEvidence("payment", "0xA1B2C3D4", "Pay to 0xA1B2C3D4 before the deadline"), true);
+  assert.equal(hasSourceEvidence("payment", "0xDEADBEEF", "Pay to 0xA1B2C3D4"), false);
+  assert.equal(hasSourceEvidence("brand", "ExampleBank", "The sender impersonates ExampleBank support"), true);
+  assert.equal(hasSourceEvidence("brand", "OtherBank", "The sender impersonates ExampleBank support"), false);
+});
+
+test("international phone extraction accepts valid long numbers and rejects short codes", () => {
+  const result = extractIndicators("Call +44 20 7946 0958 or use reference 1234567");
+  assert.ok(result.indicators.some((item) => item.type === "phone" && item.normalized_value === "442079460958"));
+  assert.ok(!result.indicators.some((item) => item.type === "phone" && item.normalized_value === "1234567"));
 });
