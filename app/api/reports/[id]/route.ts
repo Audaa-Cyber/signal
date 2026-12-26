@@ -35,7 +35,7 @@ export async function GET(
     if (!report) return NextResponse.json({ error: "Report not found." }, { status: 404 });
 
     const { data: indicators, error: indicatorError } = await supabase.from("indicators")
-      .select("id,type,value,normalized_value,created_at")
+      .select("id,type,value,normalized_value,created_at,verification_status,verified_by,verified_at")
       .eq("report_id", id).order("type", { ascending: true });
     if (indicatorError) return NextResponse.json({ error: "Report indicators could not be loaded." }, { status: 503 });
 
