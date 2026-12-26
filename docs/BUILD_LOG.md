@@ -162,10 +162,10 @@ Verification: GitHub Actions run #273 passed the trusted-proxy implementation an
 - GitHub Actions run #300 was triggered for this final intelligence change; result pending.
 
 
-## 2026-12-27: Exact duplicate report suppression
+## 2026-12-27: Exact duplicate candidate detection
 
-- Added a database wrapper RPC that normalizes whitespace and case, includes submitted type and URL, and uses a transient MD5 fingerprint plus transaction advisory lock to serialize exact duplicates.
-- The query confirms normalized content and metadata equality after hash matching; the fingerprint is not stored and hash collisions cannot suppress a different report.
-- The wrapper delegates new submissions to the existing transactional ingestion RPC. Exact duplicates return a generic duplicate status without exposing the existing report ID to the submitter.
+- Added a database wrapper RPC that normalizes whitespace and case, includes submitted type and URL, and uses a transient MD5 fingerprint plus transaction advisory lock to serialize exact duplicate checks.
+- The query confirms normalized content and metadata equality after hash matching; the fingerprint is not stored and hash collisions cannot create a false duplicate candidate.
+- The wrapper always delegates submissions to the existing transactional ingestion RPC. Exact duplicates are flagged as candidates but are still stored as independent reports; the existing report ID is never exposed.
 - Updated the report form, README, database design, testing plan, changelog, journal, and TODO.
 - The SQL patch is not applied to a live database; duplicate concurrency and near-duplicate behavior remain unverified.
