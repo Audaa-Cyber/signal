@@ -63,6 +63,15 @@ This file records implementation milestones. Git commit history remains the cano
 - Added a streaming 16 KB body cap before JSON parsing.
 - Added explicit JSON-object validation and a 413 response for oversized payloads.
 
+## 2026-12-27: Intelligence extraction hardening
+
+- Added URL/domain normalization and a stricter phone-number candidate filter.
+- Prevented email local-part context from being misclassified as a social handle.
+- Made deterministic deduplication type-aware.
+- Added an 8-second timeout and response-size bound for optional AI extraction.
+- AI-proposed indicators are now checked against normalized source text; AI categories are restricted to an allowlist, and deterministic tactics/summary remain the user-facing fallback.
+- Added regression tests and wired `npm test` into GitHub Actions.
+
 ## Verification notes
 
 - GitHub Actions run #73 passed typecheck, lint, and production build for the initial live-read/transactional ingestion baseline.
